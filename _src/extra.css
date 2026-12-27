@@ -453,3 +453,79 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
 .use-note{margin-top:36px}
 @media (max-width:640px){.lf-l{font-size:10.5px;padding:0 6px}.zone-swatch{width:44px;height:44px}}
 @media print{.idea{break-inside:avoid}.zone-card{box-shadow:none}}
+
+/* ═══════════════════════════════════════════════════════════
+   2026-12: the land is the first thing you see, on every screen size
+   (screen only: the PDF brochure keeps its own rules)
+   ═══════════════════════════════════════════════════════════ */
+@media screen{
+  /* the closed menu no longer throws its shadow over the right edge of the page */
+  .mobile-drawer:not(.open){box-shadow:none;visibility:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s}
+  .mobile-drawer a{padding:14px 0;cursor:pointer}
+
+  /* nav: the wordmark stays on one line; "back to all plots" is words or nothing, never a lone arrow */
+  .sukmart-mark{white-space:nowrap}
+  @media (max-width:420px){.sukmart-mark{font-size:17px;letter-spacing:.24em}.brand{gap:10px}}
+  @media (max-width:699px){body.detail .nav-back{display:none}}
+  @media (min-width:700px) and (max-width:1023px){body.detail .nav-back span:last-child{display:inline}body.detail .nav-back{margin-right:auto;margin-left:10px}}
+
+  /* Cormorant's old-style figures sink below the Thai line: use the ones that stand on it */
+  .ital,.portfolio-title em,.section-title em,.coll-title em,.card-title em,.hero-img-tag,.idea-n,sup,em{font-variant-numeric:lining-nums}
+  body[data-lang="th"] :is(.stat,.hero-stat) .l{letter-spacing:.02em;font-size:13px;line-height:1.55;text-transform:none}
+  .hero-foot-l{letter-spacing:.04em;font-size:13px}
+  .hero-stats{grid-template-columns:.9fr .9fr 1.2fr}
+
+  /* share sits in the bar (and in the menu on narrow phones); the brochure button is in the page. Nothing floats over the numbers any more */
+  .nav-inner{max-width:calc(1400px + 2*clamp(20px,4vw,56px))}
+  .nav-share{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:none;color:var(--navy-deep);cursor:pointer;border-radius:50%;transition:background .25s}
+  .nav-share svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .nav-share-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .nav-share:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  @media (hover:hover){.nav-share:hover{background:rgba(201,169,97,.16)}}
+  @media (max-width:379px){.nav-share{display:none}}
+
+  /* plot page: photo first on one column, photo beside the headline from 840 px */
+  .hero-detail{overflow:clip}
+  .hero-content{align-items:start}
+  h1.hero-title{line-height:1.12}
+  .hero-3d{position:absolute;right:14px;bottom:14px;z-index:3;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 13px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--navy-deep);font-size:14px;font-weight:500;box-shadow:0 2px 12px rgba(5,13,36,.22);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .hero-3d svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+  .hero-3d:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (hover:hover){.hero-3d:hover{transform:translateY(-2px)}}
+  @media (max-width:839px){
+    .hero-detail{padding-top:76px}
+    .hero-content{gap:30px}
+    .hero-img{order:-1;margin:0 calc(-1*clamp(20px,4vw,56px));border-radius:0;box-shadow:none;aspect-ratio:auto;height:clamp(230px,40svh,430px)}
+    .hero-text{gap:22px}
+  }
+  @media (min-width:840px){
+    .hero-detail{padding-top:112px}
+    .hero-content{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4.4vw,64px);align-self:start}
+    .hero-img{position:sticky;top:100px;aspect-ratio:auto;height:clamp(420px,calc(100svh - 160px),690px);margin-right:calc(-1*max(clamp(20px,4vw,56px),(100vw - 1400px)/2));border-radius:6px 0 0 6px}
+    h1.hero-title{font-size:clamp(36px,4.9vw,78px)}
+  }
+
+  /* front page: the five plots under the headline */
+  .top{min-height:0;padding-top:76px}
+  .hero-wrap{padding:clamp(28px,5svh,56px) clamp(20px,4vw,56px) clamp(48px,7vw,80px)}
+  .hero-portfolio{max-width:1400px;width:100%;min-width:0}
+  .hero-portfolio .eyebrow{margin-bottom:clamp(12px,2.2svh,22px)}
+  h1.portfolio-title{font-size:clamp(40px,min(7vw,10.5svh),92px);line-height:1.1;margin-bottom:clamp(20px,3.4svh,36px)}
+  .hero-tiles{display:flex;gap:10px;margin:0 calc(-1*clamp(20px,4vw,56px)) clamp(28px,4vw,48px);padding:0 clamp(20px,4vw,56px);overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 clamp(20px,4vw,56px);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .hero-tiles::-webkit-scrollbar{display:none}
+  .hero-tile{position:relative;flex:0 0 clamp(210px,58vw,270px);height:clamp(280px,46svh,480px);border-radius:6px;overflow:hidden;scroll-snap-align:start;color:#fff;text-align:left;background:var(--navy-mist)}
+  .hero-tile img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+  .hero-tile::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(5,13,36,.78));pointer-events:none}
+  .hero-tile-t{position:absolute;left:18px;right:14px;bottom:16px;z-index:1;display:grid;gap:3px}
+  .hero-tile-t b{font-family:var(--font-serif);font-weight:500;font-size:17px;line-height:1.4}
+  .hero-tile-t small{font-size:13px;line-height:1.5;color:rgba(255,255,255,.86)}
+  .hero-tile:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  @media (min-width:840px){
+    .hero-tiles{overflow:visible}
+    .hero-tile{flex:1 1 0;min-width:0;transition:flex-grow .55s cubic-bezier(.2,.8,.2,1)}
+  }
+  @media (min-width:840px) and (hover:hover){.hero-tile:hover{flex-grow:1.55}.hero-tile:hover img{transform:scale(1.03)}}
+  .lead{margin-bottom:clamp(32px,4vw,48px)}
+  .sukmart-signature{display:flex;width:max-content;margin:clamp(36px,5vw,56px) auto 0}
+}
+@media print{.hero-3d,.nav-share{display:none !important}}

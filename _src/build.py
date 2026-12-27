@@ -13,6 +13,7 @@ from html.parser import HTMLParser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import landplan  # noqa: E402
 import landuse  # noqa: E402
+import model3d  # noqa: E402
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(SRC)
@@ -72,10 +73,13 @@ SITE_MENU = [('home', '/', 'ที่ดินทั้งหมด'), ('brokers
 DETAIL_MENU = [('sec-overview', 'ภาพรวม'), ('sec-specs', 'รายละเอียด'), ('sec-dim', 'รูปแปลง'), ('sec-gallery', 'ภาพ'),
                ('sec-loc', 'ทำเล'), ('sec-docs', 'เอกสารสิทธิ์'), ('contact', 'ติดต่อ')]
 
+DRAWER_SHARE = '\n    <li class="drawer-sep"><a role="button" tabindex="0" onclick="shareLink()">แชร์ลิงก์</a></li>'
+
 def menus(slug):
     if PAGES[slug]['kind'] == 'detail':
         nav = '\n'.join(f'      <li><a data-section="{s}">{t}</a></li>' for s, t in DETAIL_MENU)
         drawer = nav.replace('      <li>', '    <li>') + '\n    <li class="drawer-sep"><a href="/" data-home>ที่ดินทั้งหมด</a></li>'
+        drawer += DRAWER_SHARE + '\n    <li><a role="button" tabindex="0" onclick="downloadBrochure()">ดาวน์โหลด Brochure (PDF)</a></li>'
         return nav, drawer
     def item(k, href, t, ind):
         cls = ' class="here"' if k == slug else ''
@@ -84,8 +88,19 @@ def menus(slug):
     nav += '\n      <li><a href="tel:0817132111">โทร ' + PHONE + '</a></li>'
     drawer = '\n'.join(item(k, h, t, '    ') for k, h, t in SITE_MENU)
     drawer += '\n    <li><a href="https://line.me/R/ti/p/0817132111" target="_blank" rel="noopener">แชท Line</a></li>'
-    drawer += '\n    <li><a href="tel:0817132111">โทร ' + PHONE + '</a></li>'
+    drawer += '\n    <li><a href="tel:0817132111">โทร ' + PHONE + '</a></li>' + DRAWER_SHARE
     return nav, drawer
+
+def home_tiles():
+    """the five plots as tall photo tiles under the front-page headline"""
+    out = []
+    for k in PROPS:
+        t, loc, _ = PAGES[k]['card']
+        out.append(f'''          <a class="hero-tile" href="/{k}/">
+            <img src="/images/home/tile-{k}.webp" alt="{t}" loading="eager" width="540" height="720" decoding="async">
+            <span class="hero-tile-t"><b>{t}</b><small>{loc}</small></span>
+          </a>''')
+    return '        <div class="hero-tiles">\n' + '\n'.join(out) + '\n        </div>'
 
 def more_props(slug):
     cards = []
@@ -164,21 +179,10 @@ TAIL = '''
   <button class="lb-next" aria-label="ถัดไป">›</button>
 </div>
 
-<div class="float-toolbar">
-  <button class="float-btn" onclick="shareLink()" aria-label="แชร์">
-    <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-    <span class="float-btn-tooltip">แชร์ลิงก์</span>
-  </button>
-{print_btn}</div>
 <div id="floatToast" class="float-toast" data-noi18n></div>
 {extra_js}<script src="/assets/site.js?v={ver}"></script>
 </body>
 </html>
-'''
-PRINT_BTN = '''  <button class="float-btn" onclick="downloadBrochure()" aria-label="พิมพ์ / บันทึกเป็น PDF">
-    <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-    <span class="float-btn-tooltip">พิมพ์ / PDF</span>
-  </button>
 '''
 OLD_CTA = re.compile(r'<a href="#" onclick="event\.preventDefault\(\); const c = document\.querySelector[^"]*"')
 
@@ -247,6 +251,7 @@ def page_html(slug, ver):
     body = read(f'pages/{slug}.html')
     contact = read('partials/contact.html').rstrip()
     body = body.replace('<!--HOME_EXTRA-->', read('partials/home-extra.html'))
+    body = body.replace('{{TILES}}', home_tiles())
     body = body.replace('{{FAQ}}', read('partials/faq-section.html').rstrip())
     body = body.replace('{{CONTACT}}', contact)
     if '{{PLOT}}' in body:
@@ -254,6 +259,8 @@ def page_html(slug, ver):
         if not plot:
             sys.exit(f'{slug}: {{{{PLOT}}}} but no _src/land/{slug}.json')
         body = body.replace('{{PLOT}}', plot)
+    if '{{MODEL}}' in body:
+        body = body.replace('{{MODEL}}', model3d.render(slug, ver, landuse.USE[slug]['ideas']))
     if '{{USE}}' in body:
         body = body.replace('{{USE}}', landuse.render(slug))
     if m['kind'] == 'detail':
@@ -267,8 +274,7 @@ def page_html(slug, ver):
     og = f'{SITE}/' + (m.get('og') or f'og/{slug}.jpg')
     head = HEAD.format(title=m['title'], og_title=m.get('og_title', m['title']), desc=m['desc'], url=url, og=og, ver=ver, slug=slug,
                        body_cls=m['kind'], robots=json_ld(slug, m, url, og).rstrip('\n'))
-    tail = TAIL.format(ver=ver, print_btn=PRINT_BTN if m['kind'] == 'detail' else '',
-                       extra_js=f'<script src="/assets/qrcode.js?v={ver}"></script>\n' if slug == 'brokers' else '')
+    tail = TAIL.format(ver=ver, extra_js=f'<script src="/assets/qrcode.js?v={ver}"></script>\n' if slug == 'brokers' else '')
     html = head + nav + '\n' + body + tail
     # root-absolute asset paths so pages work from any folder
     html = re.sub(r'(src|href)="images/', r'\1="/images/', html)
@@ -446,14 +452,17 @@ def translate_page(html, d, lang, slug):
     return soup.decode(formatter='minimal'), missing
 
 def main():
-    css = read('site.css') + '\n' + read('extra.css')
+    css = read('site.css') + '\n' + read('extra.css') + '\n' + read('land3d/land3d.css')
     js = read('site.js')
     js3d = read('plot3d.js')
     i18n = {}
     for l in LANGS:
         p = os.path.join(SRC, 'i18n', l + '.json')
         i18n[l] = json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}
-    ver = hashlib.sha1((css + js + js3d + json.dumps(i18n, sort_keys=True)).encode()).hexdigest()[:8]
+    # the plot models are bundled separately (node _src/land3d/build.mjs); their files share the same version tag
+    model_files = [os.path.join(ROOT, 'assets', 'land3d.js')] + sorted(os.path.join(ROOT, 'assets', 'land3d', f) for f in os.listdir(os.path.join(ROOT, 'assets', 'land3d')))
+    model_sum = ''.join(hashlib.sha1(open(f, 'rb').read()).hexdigest() for f in model_files)
+    ver = hashlib.sha1((css + js + js3d + model_sum + json.dumps(i18n, sort_keys=True)).encode()).hexdigest()[:8]
 
     keys, seen = [], set()
     def add(k):

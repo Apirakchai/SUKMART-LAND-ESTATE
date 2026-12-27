@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=b8b361d6">
+  <link rel="stylesheet" href="/assets/site.css?v=42f7c933">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-RS5FRK6VMZ"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RS5FRK6VMZ');</script>
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -48,7 +48,7 @@
   <link rel="alternate" hreflang="ru" href="https://sukmartland.com/ru/farm3/">
   <link rel="alternate" hreflang="x-default" href="https://sukmartland.com/farm3/">
 </head>
-<body class="detail" data-page="farm3" data-ver="b8b361d6" data-lang="th">
+<body class="detail" data-page="farm3" data-ver="42f7c933" data-lang="th">
 <!-- ───── NAV (shared) ───── -->
 <nav class="nav">
   <div class="nav-inner">
@@ -91,6 +91,9 @@
         </ul>
       </div>
 
+      <button class="nav-share" type="button" onclick="shareLink()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/><path d="m8 7 4-4 4 4M12 3v12"/></svg><span class="nav-share-t">แชร์ลิงก์</span>
+      </button>
       <button class="menu-toggle" id="menuToggle" aria-label="เปิดเมนู">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
@@ -111,6 +114,8 @@
     <li><a data-section="sec-docs">เอกสารสิทธิ์</a></li>
     <li><a data-section="contact">ติดต่อ</a></li>
     <li class="drawer-sep"><a href="/" data-home>ที่ดินทั้งหมด</a></li>
+    <li class="drawer-sep"><a role="button" tabindex="0" onclick="shareLink()">แชร์ลิงก์</a></li>
+    <li><a role="button" tabindex="0" onclick="downloadBrochure()">ดาวน์โหลด Brochure (PDF)</a></li>
   </ul>
 </aside>
 
@@ -721,17 +726,7 @@
   <button class="lb-next" aria-label="ถัดไป">›</button>
 </div>
 
-<div class="float-toolbar">
-  <button class="float-btn" onclick="shareLink()" aria-label="แชร์">
-    <svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-    <span class="float-btn-tooltip">แชร์ลิงก์</span>
-  </button>
-  <button class="float-btn" onclick="downloadBrochure()" aria-label="พิมพ์ / บันทึกเป็น PDF">
-    <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-    <span class="float-btn-tooltip">พิมพ์ / PDF</span>
-  </button>
-</div>
 <div id="floatToast" class="float-toast" data-noi18n></div>
-<script src="/assets/site.js?v=b8b361d6"></script>
+<script src="/assets/site.js?v=42f7c933"></script>
 </body>
 </html>

@@ -145,7 +145,7 @@
     });
   });
 
-  var sectionIds = ['sec-overview', 'sec-specs', 'sec-operation', 'sec-dim', 'sec-gallery', 'sec-loc', 'sec-docs', 'contact'];
+  var sectionIds = ['sec-model', 'sec-overview', 'sec-specs', 'sec-operation', 'sec-dim', 'sec-gallery', 'sec-loc', 'sec-docs', 'contact'];
   function updateActiveSection() {
     var pos = window.scrollY + navH() + 100, active = null;
     sectionIds.forEach(function (id) {
@@ -390,6 +390,26 @@
     try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); }
     catch (e) { return false; }
   }
+  /* ───── Plot model (land3d.js, loaded when it is about to be seen) ───── */
+  (function () {
+    var sec = document.querySelector('.l3d'); if (!sec) return;
+    var loading = null;
+    function load() {
+      if (!loading) loading = new Promise(function (ok) {
+        var s = document.createElement('script'); s.src = '/assets/land3d.js?v=' + sec.getAttribute('data-ver'); s.async = true;
+        s.onload = function () { ok(window.SukmartLand3D.mount(sec)); }; s.onerror = function () { ok(false); }; document.head.appendChild(s);
+      });
+      return loading;
+    }
+    if (webglOK()) {
+      if (!('IntersectionObserver' in window)) load();
+      else { var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: '900px' }); io.observe(sec); }
+    } else sec.classList.add('no-gl');
+    document.querySelectorAll('[data-l3d-go]').forEach(function (b) {
+      if (!webglOK()) { b.remove(); return; }
+      b.addEventListener('click', function () { scrollToSection('sec-model'); load().then(function (ok) { if (ok) setTimeout(function () { sec.pick(b.getAttribute('data-l3d-go')); }, 650); }); });
+    });
+  })();
   document.querySelectorAll('.plot').forEach(function (sec) {
     var tabs = [].slice.call(sec.querySelectorAll('.plot-tab')), views = sec.querySelectorAll('.plot-view');
     var v3d = sec.querySelector('.plot-view[data-view="3d"]');

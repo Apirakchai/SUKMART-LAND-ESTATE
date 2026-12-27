@@ -12,6 +12,8 @@ import json
 import math
 import os
 
+import model3d
+
 SRC = os.path.dirname(os.path.abspath(__file__))
 
 DIR_TH = {"N": "ทิศเหนือ", "NE": "ทิศตะวันออกเฉียงเหนือ", "E": "ทิศตะวันออก", "SE": "ทิศตะวันออกเฉียงใต้",
@@ -214,7 +216,7 @@ def render(slug):
 
     sat = render_sat(d, approx)
     plan = render_plan(d, approx)
-    v3d = render_3d(d, approx)
+    v3d = '' if model3d.has(slug) else render_3d(d, approx)      # plots with a real model show that instead
     aerial = render_aerial(d, approx)
     tabs = []
     if v3d:

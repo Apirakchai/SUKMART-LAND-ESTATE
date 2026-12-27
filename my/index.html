@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;500;600;700&amp;family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&amp;family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&amp;display=swap" rel="stylesheet"/>
-<link href="/assets/site.css?v=b8b361d6" rel="stylesheet"/>
+<link href="/assets/site.css?v=42f7c933" rel="stylesheet"/>
 <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-RS5FRK6VMZ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RS5FRK6VMZ');</script>
 <link href="/favicon.ico" rel="icon" type="image/x-icon"/>
@@ -50,7 +50,7 @@
 <link href="https://sukmartland.com/ru/" hreflang="ru" rel="alternate"/>
 <link href="https://sukmartland.com/" hreflang="x-default" rel="alternate"/>
 <script>window.__T={"คัดลอกลิงก์เรียบร้อย":"လင့်ခ်ကူးယူပြီးပါပြီ"};</script><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@300;400;500;600;700&amp;family=Noto+Serif+Myanmar:wght@400;500;600&amp;display=swap" id="font-my" rel="stylesheet"/></head>
-<body class="site" data-lang="my" data-page="home" data-ver="b8b361d6">
+<body class="site" data-lang="my" data-page="home" data-ver="42f7c933">
 <!-- ───── NAV (shared) ───── -->
 <nav class="nav">
 <div class="nav-inner">
@@ -87,6 +87,9 @@
 <li><button data-lang-btn="ru" role="menuitem" type="button"><span>Русский</span><small>USD $</small></button></li>
 </ul>
 </div>
+<button class="nav-share" onclick="shareLink()" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"></path><path d="m8 7 4-4 4 4M12 3v12"></path></svg><span class="nav-share-t">လင့်ခ်မျှဝေရန်</span>
+</button>
 <button aria-label="เปิดเมนู" class="menu-toggle" id="menuToggle">
 <svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
 </button>
@@ -103,6 +106,7 @@
 <li><a href="/my/faq/">မေးလေ့ရှိသောမေးခွန်းများ</a></li>
 <li><a href="https://line.me/R/ti/p/0817132111" rel="noopener" target="_blank">Line ချက်တင်</a></li>
 <li><a href="tel:0817132111">ဖုန်း 081-713-2111</a></li>
+<li class="drawer-sep"><a onclick="shareLink()" role="button" tabindex="0">လင့်ခ်မျှဝေရန်</a></li>
 </ul>
 </aside>
 <div class="page active" id="page-home">
@@ -111,6 +115,28 @@
 <div class="hero-portfolio reveal in">
 <div class="eyebrow">A Curated Collection</div>
 <h1 class="portfolio-title"><em>ပိုင်ရှင်ကိုယ်တိုင်</em> ရွေးချယ်ထားသော<br/><em>မြေကွက်</em> စုစည်းမှု</h1>
+<div class="hero-tiles">
+<a class="hero-tile" href="/my/phetchabun/">
+<img alt="ที่ดิน 110 ไร่ ติดถนน 2275" decoding="async" height="720" loading="eager" src="/images/home/tile-phetchabun.webp" width="540"/>
+<span class="hero-tile-t"><b>မြေ 110 ရိုင် · လမ်းအမှတ် 2275 ကပ်လျက်</b><small>Phetchabun · Bueng Sam Phan</small></span>
+</a>
+<a class="hero-tile" href="/my/salaya/">
+<img alt="ที่ดิน 10 ไร่ ติดถนน 4006" decoding="async" height="720" loading="eager" src="/images/home/tile-salaya.webp" width="540"/>
+<span class="hero-tile-t"><b>မြေ 10 ရိုင် · လမ်းအမှတ် 4006 ကပ်လျက်</b><small>Nakhon Pathom · Salaya</small></span>
+</a>
+<a class="hero-tile" href="/my/kanchanaburi/">
+<img alt="ที่ดิน 9 ไร่ เดิมเป็นรีสอร์ท" decoding="async" height="720" loading="lazy" src="/images/home/tile-kanchanaburi.webp" width="540"/>
+<span class="hero-tile-t"><b>မြေ 9 ရိုင် · ယခင်ရီဆော့တ်</b><small>ကန်ချနပူရီ · Tha Muang</small></span>
+</a>
+<a class="hero-tile" href="/my/farm1/">
+<img alt="ฟาร์มไก่ดำ ฟาร์ม 1" decoding="async" height="720" loading="lazy" src="/images/home/tile-farm1.webp" width="540"/>
+<span class="hero-tile-t"><b>ကြက်မည်းခြံ · ခြံ 1</b><small>ကန်ချနပူရီ · Tha Makham</small></span>
+</a>
+<a class="hero-tile" href="/my/farm3/">
+<img alt="ฟาร์มไก่ไทย ฟาร์ม 3" decoding="async" height="720" loading="lazy" src="/images/home/tile-farm3.webp" width="540"/>
+<span class="hero-tile-t"><b>ထိုင်းဒေသကြက်ခြံ · ခြံ 3</b><small>ကန်ချနပူရီ · Pak Phraek</small></span>
+</a>
+</div>
 <p class="lead">
           ပိုင်ရှင်က အတွေ့အကြုံဖြင့် ရွေးချယ်ပိုင်ဆိုင်ထားသော အလားအလာကောင်းသည့် နေရာရှိ မြေကွက်များ။ တည်နေရာ၊ ဓာတ်ပုံနှင့် မြေပိုင်ဆိုင်မှုစာရွက်စာတမ်းများအပါအဝင် အချက်အလက်အပြည့်အစုံ ထုတ်ဖော်ပြသထားပါသည်
         </p>
@@ -132,7 +158,6 @@
 <div class="label">— By the family of —</div>
 <div class="name"><em>·</em>SUKMART</div>
 </div>
-<div class="scroll-cue" style="margin-top:48px"><span>အောက်သို့ဆွဲကြည့်ပါ</span><span class="line"></span></div>
 </div>
 </div>
 </div>
@@ -157,7 +182,7 @@
 <div class="card-img">
 <span class="card-tag">ရောင်းရန်</span>
 <div class="card-price"><span data-noi18n="" data-thb-card="700000">฿700K</span> <em>/ ရိုင်</em></div>
-<img alt="ที่ดิน 110 ไร่ บึงสามพัน เพชรบูรณ์" decoding="async" height="337" loading="eager" src="/images/home/main-01.jpg" width="600"/>
+<img alt="ที่ดิน 110 ไร่ บึงสามพัน เพชรบูรณ์" decoding="async" height="337" loading="lazy" src="/images/home/main-01.jpg" width="600"/>
 <div class="card-area">110<em> ရိုင်</em></div>
 </div>
 <div class="card-body">
@@ -186,7 +211,7 @@
 <div class="card-img">
 <span class="card-tag">ရောင်းရန်</span>
 <div class="card-price"><span data-noi18n="" data-thb-card="35000000">฿35M</span> <em>/ ရိုင်</em></div>
-<img alt="ที่ดิน 10 ไร่ ศาลายา นครปฐม" decoding="async" height="449" loading="eager" src="/images/home/main-02.jpg" width="600"/>
+<img alt="ที่ดิน 10 ไร่ ศาลายา นครปฐม" decoding="async" height="449" loading="lazy" src="/images/home/main-02.jpg" width="600"/>
 <div class="card-area">10<em> ရိုင်</em></div>
 </div>
 <div class="card-body">
@@ -352,13 +377,7 @@
 <img alt="" id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="/>
 <button aria-label="ถัดไป" class="lb-next">›</button>
 </div>
-<div class="float-toolbar">
-<button aria-label="แชร์" class="float-btn" onclick="shareLink()">
-<svg viewbox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" x2="12" y1="2" y2="15"></line></svg>
-<span class="float-btn-tooltip">လင့်ခ်မျှဝေရန်</span>
-</button>
-</div>
 <div class="float-toast" data-noi18n="" id="floatToast"></div>
-<script src="/assets/site.js?v=b8b361d6"></script>
+<script src="/assets/site.js?v=42f7c933"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ from shapely.geometry import Polygon, box
 from shapely.affinity import rotate
 
 import landplan
+import model3d
 
 ZONE_COLORS = {"green": "#7fb069", "pink": "#e7a3b6", "yellow": "#ecd36a"}
 
@@ -206,7 +207,7 @@ def render(slug):
     cards = []
     for i, idea in enumerate(cfg["ideas"]):
         cards.append(f'''        <article class="idea">
-          {layout_svg(d, cfg, idea, has_road)}
+          {model3d.idea_figure(slug, i) if model3d.has(slug) else layout_svg(d, cfg, idea, has_road)}
           <div class="idea-n" data-noi18n>{i + 1:02d}</div>
           <h3 class="idea-t">{idea['t']}</h3>
           <p class="idea-d">{idea['d']}</p>

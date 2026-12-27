@@ -30,7 +30,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@300;400;500;600;700&amp;family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&amp;family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&amp;display=swap" rel="stylesheet"/>
-<link href="/assets/site.css?v=b8b361d6" rel="stylesheet"/>
+<link href="/assets/site.css?v=42f7c933" rel="stylesheet"/>
 <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-RS5FRK6VMZ"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RS5FRK6VMZ');</script>
 <link href="/favicon.ico" rel="icon" type="image/x-icon"/>
@@ -50,7 +50,7 @@
 <link href="https://sukmartland.com/ru/" hreflang="ru" rel="alternate"/>
 <link href="https://sukmartland.com/" hreflang="x-default" rel="alternate"/>
 <script>window.__T={"คัดลอกลิงก์เรียบร้อย":"링크가 복사되었습니다"};</script></head>
-<body class="site" data-lang="ko" data-page="home" data-ver="b8b361d6">
+<body class="site" data-lang="ko" data-page="home" data-ver="42f7c933">
 <!-- ───── NAV (shared) ───── -->
 <nav class="nav">
 <div class="nav-inner">
@@ -87,6 +87,9 @@
 <li><button data-lang-btn="ru" role="menuitem" type="button"><span>Русский</span><small>USD $</small></button></li>
 </ul>
 </div>
+<button class="nav-share" onclick="shareLink()" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"></path><path d="m8 7 4-4 4 4M12 3v12"></path></svg><span class="nav-share-t">링크 공유</span>
+</button>
 <button aria-label="เปิดเมนู" class="menu-toggle" id="menuToggle">
 <svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
 </button>
@@ -103,6 +106,7 @@
 <li><a href="/ko/faq/">자주 묻는 질문</a></li>
 <li><a href="https://line.me/R/ti/p/0817132111" rel="noopener" target="_blank">Line 채팅</a></li>
 <li><a href="tel:0817132111">전화 081-713-2111</a></li>
+<li class="drawer-sep"><a onclick="shareLink()" role="button" tabindex="0">링크 공유</a></li>
 </ul>
 </aside>
 <div class="page active" id="page-home">
@@ -111,6 +115,28 @@
 <div class="hero-portfolio reveal in">
 <div class="eyebrow">A Curated Collection</div>
 <h1 class="portfolio-title"><em>소유주가</em> 엄선한<br/><em>토지</em> 컬렉션</h1>
+<div class="hero-tiles">
+<a class="hero-tile" href="/ko/phetchabun/">
+<img alt="ที่ดิน 110 ไร่ ติดถนน 2275" decoding="async" height="720" loading="eager" src="/images/home/tile-phetchabun.webp" width="540"/>
+<span class="hero-tile-t"><b>110 라이 토지 · 2275번 도로 접면</b><small>펫차분 · 붕삼판</small></span>
+</a>
+<a class="hero-tile" href="/ko/salaya/">
+<img alt="ที่ดิน 10 ไร่ ติดถนน 4006" decoding="async" height="720" loading="eager" src="/images/home/tile-salaya.webp" width="540"/>
+<span class="hero-tile-t"><b>10 라이 토지 · 4006번 도로 접면</b><small>나콘빠톰 · 살라야</small></span>
+</a>
+<a class="hero-tile" href="/ko/kanchanaburi/">
+<img alt="ที่ดิน 9 ไร่ เดิมเป็นรีสอร์ท" decoding="async" height="720" loading="lazy" src="/images/home/tile-kanchanaburi.webp" width="540"/>
+<span class="hero-tile-t"><b>9 라이 토지 · 옛 리조트 부지</b><small>깐짜나부리 · 타무앙</small></span>
+</a>
+<a class="hero-tile" href="/ko/farm1/">
+<img alt="ฟาร์มไก่ดำ ฟาร์ม 1" decoding="async" height="720" loading="lazy" src="/images/home/tile-farm1.webp" width="540"/>
+<span class="hero-tile-t"><b>오골계 농장 · 농장 1</b><small>깐짜나부리 · 타마캄</small></span>
+</a>
+<a class="hero-tile" href="/ko/farm3/">
+<img alt="ฟาร์มไก่ไทย ฟาร์ม 3" decoding="async" height="720" loading="lazy" src="/images/home/tile-farm3.webp" width="540"/>
+<span class="hero-tile-t"><b>태국 토종닭 농장 · 농장 3</b><small>깐짜나부리 · 빡프랙</small></span>
+</a>
+</div>
 <p class="lead">
           소유주가 오랜 경험으로 선별하여 보유해 온 유망 입지의 토지입니다. 좌표, 사진, 권리 서류까지 모든 정보를 투명하게 공개합니다
         </p>
@@ -132,7 +158,6 @@
 <div class="label">— By the family of —</div>
 <div class="name"><em>·</em>SUKMART</div>
 </div>
-<div class="scroll-cue" style="margin-top:48px"><span>스크롤</span><span class="line"></span></div>
 </div>
 </div>
 </div>
@@ -157,7 +182,7 @@
 <div class="card-img">
 <span class="card-tag">판매 중</span>
 <div class="card-price"><span data-noi18n="" data-thb-card="700000">฿700K</span> <em>/ 라이</em></div>
-<img alt="ที่ดิน 110 ไร่ บึงสามพัน เพชรบูรณ์" decoding="async" height="337" loading="eager" src="/images/home/main-01.jpg" width="600"/>
+<img alt="ที่ดิน 110 ไร่ บึงสามพัน เพชรบูรณ์" decoding="async" height="337" loading="lazy" src="/images/home/main-01.jpg" width="600"/>
 <div class="card-area">110<em> 라이</em></div>
 </div>
 <div class="card-body">
@@ -186,7 +211,7 @@
 <div class="card-img">
 <span class="card-tag">판매 중</span>
 <div class="card-price"><span data-noi18n="" data-thb-card="35000000">฿35M</span> <em>/ 라이</em></div>
-<img alt="ที่ดิน 10 ไร่ ศาลายา นครปฐม" decoding="async" height="449" loading="eager" src="/images/home/main-02.jpg" width="600"/>
+<img alt="ที่ดิน 10 ไร่ ศาลายา นครปฐม" decoding="async" height="449" loading="lazy" src="/images/home/main-02.jpg" width="600"/>
 <div class="card-area">10<em> 라이</em></div>
 </div>
 <div class="card-body">
@@ -352,13 +377,7 @@
 <img alt="" id="lbImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="/>
 <button aria-label="ถัดไป" class="lb-next">›</button>
 </div>
-<div class="float-toolbar">
-<button aria-label="แชร์" class="float-btn" onclick="shareLink()">
-<svg viewbox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" x2="12" y1="2" y2="15"></line></svg>
-<span class="float-btn-tooltip">링크 공유</span>
-</button>
-</div>
 <div class="float-toast" data-noi18n="" id="floatToast"></div>
-<script src="/assets/site.js?v=b8b361d6"></script>
+<script src="/assets/site.js?v=42f7c933"></script>
 </body>
 </html>
