@@ -111,6 +111,7 @@ html.l3d-lock{overflow:hidden}
 
 /* names too long for a narrow phone (Russian, mostly): the row slides instead of cutting them */
 @media (max-width:859px){.l3d-tabs{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.l3d-tabs::-webkit-scrollbar{display:none}.l3d-tab{flex:1 0 auto}}
+@media (max-width:380px){.l3d-tab{padding:0 4px}}
 
 /* front page: five slabs on one table */
 @media (max-width:859px){
