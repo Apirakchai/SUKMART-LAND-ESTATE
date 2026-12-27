@@ -23,7 +23,7 @@ export function rng(seed) {
 export const U = {
   uRing: { value: 1e4 }, uGate: { value: new Vector2() }, uGlow: { value: 0 },
   uAOa: { value: null }, uAOb: { value: null }, uAOr: { value: [0, 0, 1, 1] },
-  uNight: { value: 0 }, uSunC: { value: new Color(1, 1, 1) }, uTime: { value: 0 }, uR: { value: 1e4 }, uNoise: { value: null }, uSplat: { value: null }, uSplatR: { value: [0, 0, 1, 1] },
+  uNight: { value: 0 }, uSunC: { value: new Color(1, 1, 1) }, uTime: { value: 0 }, uR: { value: 1e4 }, uS: { value: 1 }, uDir: { value: new Vector2(1, 0) }, uNoise: { value: null }, uSplat: { value: null }, uSplatR: { value: [0, 0, 1, 1] },
 };
 
 /* ───────── textures (made here, nothing to download) ───────── */
@@ -113,15 +113,15 @@ export function textures() { if (!TEX) { TEX = { noise: noiseTexture(), leaf: le
 
 /* ───────── shader patch ───────── */
 const VERT_PARS = `
-uniform float uRing; uniform float uMode; uniform vec2 uGate; uniform float uTime;
+uniform float uRing; uniform float uMode; uniform vec2 uGate; uniform float uTime; uniform float uS;
 varying vec3 vW; varying float vGrow;
 #ifndef USE_INSTANCING
 attribute vec3 aPv;
 #endif
 float growAt(vec2 p){
   float d = distance(p, uGate);
-  if (uMode > .5) { float t = clamp((uRing - d) / 34., 0., 1.); float c = 1.9; float s = t - 1.; return t <= 0. ? 0. : 1. + (c + 1.) * s * s * s + c * s * s; }
-  if (uMode < -.5) { float t = clamp((uRing - d + 16.) / 16., 0., 1.); return 1. - t * t * (3. - 2. * t); }
+  if (uMode > .5) { float t = clamp((uRing - d) / (34. * uS), 0., 1.); float c = 1.9; float s = t - 1.; return t <= 0. ? 0. : 1. + (c + 1.) * s * s * s + c * s * s; }
+  if (uMode < -.5) { float t = clamp((uRing - d + 16. * uS) / (16. * uS), 0., 1.); return 1. - t * t * (3. - 2. * t); }
   return 1.;
 }
 `;
@@ -151,7 +151,7 @@ vec3 transformed = position;
   vW = (modelMatrix * wq).xyz; }
 `;
 const FRAG_PARS = `
-uniform float uRing; uniform float uMode; uniform vec2 uGate; uniform float uGlow; uniform float uNight; uniform float uTime; uniform float uR; uniform vec3 uSunC;
+uniform float uRing; uniform float uMode; uniform vec2 uGate; uniform float uGlow; uniform float uNight; uniform float uTime; uniform float uR; uniform float uS; uniform vec2 uDir; uniform vec3 uSunC;
 uniform sampler2D uAOa; uniform sampler2D uAOb; uniform vec4 uAOr; uniform sampler2D uNoise; uniform sampler2D uSplat; uniform vec4 uSplatR;
 varying vec3 vW; varying float vGrow;
 #ifdef GROUND
@@ -188,9 +188,13 @@ export function patch(mat, mode, o = {}) {
             vec3 sp = texture2D(uSplat, (vW.xz - uSplatR.xy) * uSplatR.zw).rgb;
             diffuseColor.rgb = sp * (1. + n2 * .16 + n3 * .34);
           }
-          else if (vKind < 2.5) { float m = sin(dot(vW.xz, vec2(.2741, -.9617)) * 1.2); diffuseColor.rgb *= 1. + smoothstep(-.12, .12, m) * .055 - .027 + n1 * .20 + n2 * .16 + n3 * .20; }
+          else if (vKind < 2.5) { float m = sin(dot(vW.xz, uDir) * 1.2 / uS); diffuseColor.rgb *= 1. + smoothstep(-.12, .12, m) * .055 - .027 + n1 * .20 + n2 * .16 + n3 * .20; }
           else if (vKind < 3.5) { diffuseColor.rgb *= 1. + n1 * .16 + n2 * .13 + n3 * .24; }   // rough field
-          else { float w = n3 * .5 + n2 * .3; diffuseColor.rgb *= 1. + w; }
+          else if (vKind < 4.5) { float w = n3 * .5 + n2 * .3; diffuseColor.rgb *= 1. + w; }
+          else {                                           // crop rows; the fraction is the direction (0…1 = 0…180° from east)
+            float an = fract(vKind) * 3.14159, ph = dot(vec2(vW.x, -vW.z), vec2(-sin(an), cos(an))) * 1.9 / uS, fa = clamp(1.25 - fwidth(ph) * .55, 0., 1.);
+            diffuseColor.rgb *= 1. + sin(ph) * .065 * fa + n1 * .22 + n2 * .12 + n3 * .14;
+          }
         #endif`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         #ifdef WATER
@@ -228,9 +232,9 @@ export function patch(mat, mode, o = {}) {
         }`)
       .replace('#include <opaque_fragment>', `
         #ifdef GROUND
-          { float e = dG - uRing; outgoingLight += vec3(1., .74, .34) * uGlow * (exp(-e * e * .9) * 1.5 + exp(-abs(e) * .16) * .28); }
+          { float e = (dG - uRing) / uS; outgoingLight += vec3(1., .74, .34) * uGlow * (exp(-e * e * .9) * 1.5 + exp(-abs(e) * .16) * .28); }
         #else
-          { float e = dG - uRing; outgoingLight += vec3(1., .74, .34) * uGlow * exp(-abs(e) * .14) * .10; }
+          { float e = (dG - uRing) / uS; outgoingLight += vec3(1., .74, .34) * uGlow * exp(-abs(e) * .14) * .10; }
         #endif
         #include <opaque_fragment>
         #ifdef CLIPR
@@ -246,7 +250,7 @@ function depthFor(mode, o = {}, map = null) {
   if (map) { m.map = map; m.alphaTest = 0.5; }
   if (o.sway) m.defines = { SWAY: 1 };
   m.onBeforeCompile = (s) => {
-    for (const k of ['uRing', 'uGate', 'uTime']) s.uniforms[k] = U[k];
+    for (const k of ['uRing', 'uGate', 'uTime', 'uS']) s.uniforms[k] = U[k];
     s.uniforms.uMode = mode;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS).replace('#include <begin_vertex>', VERT_BEGIN);
   };
@@ -366,7 +370,10 @@ export class Kit {
     for (const s of [-1, 1]) {
       const T = [G(0, -bb, ridge), G(0, bb, ridge), G(s * ex, bb, ey), G(s * ex, -bb, ey)], lo = T.map((q) => [q[0], q[1], q[2] - th]);
       const inn = [...f(s * ex * 0.4, 0), eave - 40], uv = [[0, 0], [2 * bb, 0], [2 * bb, len], [0, len]];
-      this.face(rm, T, roof, inn, uv.map((q) => [q[0] / (o.rib || 0.9), q[1]]));
+      if (o.vary) {                                                // sheets of slightly different age along the roof
+        const m = Math.max(2, Math.round(2 * bb / (o.sheet || 3))), rr = rng(Math.round(Math.abs(u * 7 + v * 13)) + (s > 0 ? 5 : 9) + m);
+        for (let i = 0; i < m; i++) { const a0 = i / m, a1 = (i + 1) / m, mix = (P, Q, t) => [0, 1, 2].map((z) => P[z] + (Q[z] - P[z]) * t); this.face(rm, [mix(T[0], T[1], a0), mix(T[0], T[1], a1), mix(T[3], T[2], a1), mix(T[3], T[2], a0)], rr.pick(o.vary), inn, [[a0, 0], [a1, 0], [a1, len], [a0, len]].map((q) => [q[0] * 2 * bb / (o.rib || 0.9), q[1]])); }
+      } else this.face(rm, T, roof, inn, uv.map((q) => [q[0] / (o.rib || 0.9), q[1]]));
       this.face('m', lo, o.soffit || C('#CFC9BE'), [...f(s * ex * 0.4, 0), ridge + 40]);
       this.face('m', [T[3], T[2], lo[2], lo[3]], o.edge || roof, [...f(0, 0), ey]);
       for (const e of [0, 1]) this.face('m', [T[e], T[e ? 2 : 3], lo[e ? 2 : 3], lo[e]], o.edge || roof, [...f(s * ex / 2, 0), (ridge + ey) / 2]);
@@ -456,7 +463,7 @@ export class Kit {
       const im = new InstancedMesh(part.geo, mat, L.length), m4 = new Matrix4(), q = new Quaternion(), r = rng(L.length * 131 + type.length), up = V(0, 1, 0);
       L.forEach((t, i) => {
         const s = t.s * r.r(0.92, 1.08); q.setFromAxisAngle(up, r() * 6.283); m4.compose(V(t.x, t.y, t.z), q, V(s, s * r.r(0.92, 1.1), s)); im.setMatrixAt(i, m4);
-        im.setColorAt(i, part.leaf ? (t.tint || LEAF[type] || LEAF.broad)[Math.floor(r() * 3)] : (t.tint && t.tint.trunk) || C('#7C6650'));
+        im.setColorAt(i, part.leaf ? (t.tint || LEAF[type.replace(/^\w+-/, '')] || LEAF.broad)[Math.floor(r() * 3)] : (t.tint && t.tint.trunk) || C('#7C6650'));
       });
       im.castShadow = im.receiveShadow = true; im.customDepthMaterial = depthFor(mode, part.leaf ? { sway: true } : {}, part.leaf ? T.leaf : null);
       im.frustumCulled = false; im.name = name + ':tree:' + type + (part.leaf ? ':leaf' : ':trunk'); g.add(im);
@@ -468,7 +475,7 @@ export class Kit {
 function glowMat(mode) {
   const m = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: DoubleSide, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor });
   m.onBeforeCompile = (s) => {
-    for (const k of ['uRing', 'uGate', 'uTime', 'uNight']) s.uniforms[k] = U[k]; s.uniforms.uMode = mode;
+    for (const k of ['uRing', 'uGate', 'uTime', 'uNight', 'uS']) s.uniforms[k] = U[k]; s.uniforms.uMode = mode;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS + 'varying vec2 vq;').replace('#include <begin_vertex>', VERT_BEGIN + 'vq = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vq; uniform float uNight; varying float vGrow;')
       .replace('#include <opaque_fragment>', 'float gr = clamp(1. - length(vq), 0., 1.); outgoingLight *= gr * gr * uNight * .85 * clamp(vGrow, 0., 1.);\n#include <opaque_fragment>');
@@ -538,7 +545,7 @@ function palmLeaves(H, seed) {
 }
 function treeParts(type) {
   if (partCache[type]) return partCache[type];
-  const base = type.replace(/^ctx-/, ''), lite = type !== base ? 0.42 : 1, N = (n) => Math.round(n * 1.55 * lite), sz = (s) => s * (lite < 1 ? 1.12 : 0.84), so = lite < 1 ? { soft: 1 } : {};
+  const base = type.replace(/^(ctx|lo|xlo|cxl)-/, ''), pre = type === base ? '' : type.split('-')[0], lite = { '': 1, ctx: 0.42, lo: 0.3, xlo: 0.13, cxl: 0.13 }[pre], N = (n) => Math.round(n * 1.55 * lite), sz = (s) => s * { '': 0.84, ctx: 1.12, lo: 1.26, xlo: 1.85, cxl: 1.85 }[pre], so = pre[0] === 'c' ? { soft: 1 } : {};
   let P;
   if (base === 'broad') P = [
     { leaf: 1, geo: leafGeo([[0, 5.1, 0, 2.5], [1.9, 4.5, 0.4, 1.9], [-1.7, 4.6, 0.9, 1.9], [0.3, 4.4, -1.9, 1.9], [-0.5, 4.3, 1.9, 1.7], [0.2, 6.5, 0.1, 1.7]], N(190), sz(1.75), 11, so) },

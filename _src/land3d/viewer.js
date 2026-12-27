@@ -42,10 +42,10 @@ export class PlotViewer {
     r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = CustomToneMapping; r.setClearColor(0, 0);
     this.scene = new Scene(); this.cam = new PerspectiveCamera(26, 1, 40, 1600);
     this.sun = new DirectionalLight(0xffffff, 3); this.hemi = new HemisphereLight(0xffffff, 0xffffff, 1); this.scene.add(this.sun, this.sun.target, this.hemi);
-    this.sun.castShadow = true; const S = this.sun.shadow; S.mapSize.set(o.shadow || 2048, o.shadow || 2048); S.radius = o.shadow > 2048 ? 3.2 : 2.4; S.bias = -0.0005; S.normalBias = 0.14;
-    const R = this.P.R, sc = S.camera; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 60; sc.far = 900; sc.updateProjectionMatrix();
+    this.sun.castShadow = true; const R = this.P.R, K = this.K = R / 170, S = this.sun.shadow; S.mapSize.set(o.shadow || 2048, o.shadow || 2048); S.radius = o.shadow > 2048 ? 3.2 : 2.4; S.bias = -0.0008; S.normalBias = 0.14 * K; U.uS.value = K;
+    const sc = S.camera; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = R * 1.4; sc.far = R * 4; sc.updateProjectionMatrix(); const dir = this.P.dir || [1, 0]; U.uDir.value.set(dir[0], dir[1]);
     const [cx, cy] = this.P.center, g = this.P.gate; U.uGate.value.set(g[0] - cx, -(g[1] - cy)); U.uR.value = R;
-    this.maxRing = 0; for (const [x, y] of site.outline) this.maxRing = Math.max(this.maxRing, Math.hypot(x - g[0], y - g[1])); this.maxRing += 40;
+    this.maxRing = 0; for (const [x, y] of site.outline) this.maxRing = Math.max(this.maxRing, Math.hypot(x - g[0], y - g[1])); this.maxRing += 40 * K;
 
     textures(); this.white = dot(255); U.uAOa.value = U.uAOb.value = this.white; U.uSplat.value = dot(110);
     const A = site.aoRect; U.uAOr.value = [A[0], A[1], 1 / A[2], 1 / A[2]]; const Q = site.splatRect; if (Q) U.uSplatR.value = [Q[0], Q[1], 1 / Q[2], 1 / Q[3]];
@@ -72,22 +72,22 @@ export class PlotViewer {
     const steady = { value: 0 }, P = this.P, k = new Kit(P.center); this.site.context(k);
     const g = k.build(steady, { env: this.env, clip: true, name: 'ctx' }); this.ctxGroup = g; this.scene.add(g);
     // the plinth
-    const R = P.R, side = new Mesh(new CylinderGeometry(R, R - 1.2, 7, 160, 1, true), patchPlain(new MeshStandardMaterial({ color: '#E5DCCB', roughness: 0.9 }))); side.position.y = -3.52; side.receiveShadow = false; this.scene.add(side);
-    const rim = this.rim = new Mesh(new TorusGeometry(R + 0.05, 0.62, 8, 220), new MeshStandardMaterial({ color: '#C9A45C', roughness: 0.34, metalness: 0.55, envMap: this.env, envMapIntensity: 1.1 })); rim.rotation.x = Math.PI / 2; rim.position.y = -0.1; this.scene.add(rim);
+    const R = P.R, K = this.K, side = new Mesh(new CylinderGeometry(R, R - 1.2 * K, 7 * K, 160, 1, true), patchPlain(new MeshStandardMaterial({ color: '#E5DCCB', roughness: 0.9 }))); side.position.y = -3.5 * K - 0.02; side.receiveShadow = false; this.scene.add(side);
+    const rim = this.rim = new Mesh(new TorusGeometry(R + 0.05 * K, 0.62 * K, 8, 220), new MeshStandardMaterial({ color: '#C9A45C', roughness: 0.34, metalness: 0.55, envMap: this.env, envMapIntensity: 1.1 })); rim.rotation.x = Math.PI / 2; rim.position.y = -0.1 * K; this.scene.add(rim);
     const sh = this.under = new Mesh(new PlaneGeometry(R * 3.1, R * 3.1), new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false })); sh.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvq=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <opaque_fragment>', 'float d=length(vq-.5)*2.*1.55;float a=(1.-smoothstep(.80,1.5,d));gl_FragColor=vec4(diffuse,a*a*.34);'); };
-    sh.material.color.set('#5b4c37'); sh.rotation.x = -Math.PI / 2; sh.position.y = -7.4; sh.renderOrder = -2; this.scene.add(sh);
+    sh.material.color.set('#5b4c37'); sh.rotation.x = -Math.PI / 2; sh.position.y = -7.4 * K; sh.renderOrder = -2; this.scene.add(sh);
     // boundary: a gold line with corner pins; the frontage is wider
     const kb = new Kit(P.center), O = this.site.outline, n = O.length, gold = C('#CDA04C'), hi = C('#E2B964');
     for (let q = 0; q < n; q++) {
-      const i = (this.site.frontEdge + q) % n, f = q === 0, a = O[i], b = O[(i + 1) % n], w = f ? 1.3 : 0.62, y = f ? 0.24 : 2.2, L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L, m = Math.ceil(L / 3), h = w / 2;
+      const i = (this.site.frontEdge + q) % n, f = q === 0, a = O[i], b = O[(i + 1) % n], w = (f ? 1.3 : 0.62) * K, y = f ? 0.24 : (this.site.wallTop || 2.2), L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L, m = Math.ceil(L / (3 * K)), h = w / 2;
       for (let j = 0; j < m; j++) { const s0 = j / m * L - (j ? 0 : h), s1 = (j + 1) / m * L + (j === m - 1 ? h : 0), X = (s, o) => [a[0] + dx * s - dy * o, a[1] + dy * s + dx * o]; kb.patch([X(s0, -h), X(s1, -h), X(s1, h), X(s0, h)], y, f ? hi : gold, { mat: 'line' }); }
     }
     this.line = new Mesh(kbGeo(kb.buf.line), new MeshBasicMaterial({ vertexColors: true, toneMapped: false })); this.line.renderOrder = 1; this.scene.add(this.line);
     // traffic
     const kc = new Kit([0, 0]); this.site.car(kc, 0, 0, 0, '#FFFFFF'); kc.patch([[-2.4, -1.05], [2.4, -1.05], [2.4, 1.05], [-2.4, 1.05]], 0.03, C('#A79F92'), { mat: 'm' });
-    const cg = kbGeo(kc.buf.m), cm = patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), steady, { clip: true }), N = 13; const im = this.cars = new InstancedMesh(cg, cm, N); im.frustumCulled = false; im.receiveShadow = true;
-    const r = rng(77), lanes = [[P.hwy, 3.1, 1], [P.hwy, 6.8, 1], [P.hwy, -3.1, -1], [P.hwy, -6.8, -1], [P.front, 2, 1], [P.front, -2, -1]], cols = ['#FFFFFF', '#F2F0EA', '#4A4E55', '#D9D6CF', '#8C2F2C', '#FFFFFF', '#6B7A88'];
-    this.traffic = Array.from({ length: N }, (_, i) => { const l = lanes[i < 10 ? i % 4 : 4 + (i % 2)]; im.setColorAt(i, new Color(cols[i % cols.length])); return { path: arc(l[0]), off: l[1], dir: l[2], s: r() * 400, v: i < 10 ? r.r(15, 21) : r.r(8, 11) }; }); this.moveCars(0); this.scene.add(im);
+    const cg = kbGeo(kc.buf.m), cm = patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), steady, { clip: true }), cols = ['#FFFFFF', '#F2F0EA', '#4A4E55', '#D9D6CF', '#8C2F2C', '#FFFFFF', '#6B7A88'], r = rng(77);
+    this.traffic = []; for (const T of this.site.traffic || []) { const path = arc(T.path); for (let i = 0; i < T.n; i++) { const off = T.off[i % T.off.length]; this.traffic.push({ path, off, dir: off >= 0 ? 1 : -1, s: r() * path.L, v: r.r(T.v[0], T.v[1]) }); } }
+    const im = this.cars = new InstancedMesh(cg, cm, Math.max(1, this.traffic.length)); im.frustumCulled = false; im.receiveShadow = true; im.visible = this.traffic.length > 0; this.traffic.forEach((c, i) => im.setColorAt(i, new Color(cols[i % cols.length]))); this.moveCars(0); this.scene.add(im);
   }
   /** how much of the boundary is drawn, 0…1 */
   lineAt(k) { const n = this.line.geometry.attributes.position.count / 6; this.line.geometry.setDrawRange(0, Math.round(n * k) * 6); this.dirty(); }
@@ -127,7 +127,7 @@ export class PlotViewer {
     const A = KEYS[i], B = KEYS[i + 1], t = clamp((e - A.e) / (B.e - A.e), 0, 1), mix = (k) => A[k].clone().lerp(B[k], t), num = (k) => lerp(A[k], B[k], t);
     this.sun.color.copy(mix('sun')); this.sun.intensity = num('si'); this.hemi.color.copy(mix('sky')); this.hemi.groundColor.copy(mix('gr')); this.hemi.intensity = num('hi'); this.r.toneMappingExposure = num('ex'); U.uNight.value = num('n'); U.uSunC.value.copy(this.sun.color).multiplyScalar(this.sun.intensity);
     let el = s.el, az = s.az; if (e < 1.2) { const m = clamp((1.2 - e) / 4, 0, 1); el = lerp(Math.max(s.el, 0.05), 0.75, m); }       // after sunset a soft moonlight keeps the shapes readable
-    el = Math.max(el, 0.055); this.sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(460);
+    el = Math.max(el, 0.055); this.sun.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(this.P.R * 2.7);
     this.night = U.uNight.value; this.dimAll();
     this.bg.material.uniforms.a.value.copy(mix('c0')).convertLinearToSRGB(); this.bg.material.uniforms.b.value.copy(mix('c1')).convertLinearToSRGB();
     this.under.material.opacity = 1; this.under.material.color.set(e > 0 ? '#5b4c37' : '#050c1e');
@@ -160,7 +160,7 @@ export class PlotViewer {
     this.base = C0; if (!this.touched && !this.go) { this.th = v.th; this.ph = v.ph; this.zoom = 1; this.tgt.set(0, 0, 0); }
   }
   eye(th, ph, d, x, z) {
-    const s = Math.sin(ph), c = Math.cos(ph); this.cam.position.set(x + d * s * Math.sin(th), d * c, z + d * s * Math.cos(th)); this.cam.near = Math.max(4, d * c * 0.35, d - 460); this.cam.far = d + 640; this.cam.updateProjectionMatrix(); this.cam.lookAt(x, 0, z); this.cam.updateMatrixWorld();
+    const s = Math.sin(ph), c = Math.cos(ph); this.cam.position.set(x + d * s * Math.sin(th), d * c, z + d * s * Math.cos(th)); this.cam.near = Math.max(4, d * c * 0.35, d - this.P.R * 2.7); this.cam.far = d + this.P.R * 3.8; this.cam.updateProjectionMatrix(); this.cam.lookAt(x, 0, z); this.cam.updateMatrixWorld();
   }
   place() {
     this.eye(this.th + this.swA, this.ph, this.base.d / this.zoom, this.tgt.x, this.tgt.z);
@@ -183,7 +183,7 @@ export class PlotViewer {
   /** advance and draw; returns true while something is moving */
   frame(dt, live = true) {
     let busy = false; U.uTime.value += dt;
-    if (this.tr) { const T = this.tr; T.t = Math.min(1, T.t + dt / 2.5); const k = 1 - (1 - T.t) ** 1.7; U.uRing.value = k * (this.maxRing + 36); U.uGlow.value = Math.min(1, T.t * 8) * (1 - T.t ** 4); this.r.shadowMap.needsUpdate = true; if (T.t >= 1) this.finish(); busy = true; }
+    if (this.tr) { const T = this.tr; T.t = Math.min(1, T.t + dt / 2.5); const k = 1 - (1 - T.t) ** 1.7; U.uRing.value = k * (this.maxRing + 36 * this.K); U.uGlow.value = Math.min(1, T.t * 8) * (1 - T.t ** 4); this.r.shadowMap.needsUpdate = true; if (T.t >= 1) this.finish(); busy = true; }
     if (this.go) { const G = this.go; G.t = Math.min(1, G.t + dt / G.d); const k = ease(G.t), m = (i) => lerp(G.a[i], G.b[i], k); this.th = m(0); this.ph = m(1); this.zoom = Math.exp(lerp(Math.log(G.a[2]), Math.log(G.b[2]), k)); this.tgt.set(m(3), 0, m(4)); if (G.base) { const [p, q] = G.base; this.base = { d: Math.exp(lerp(Math.log(p.d), Math.log(q.d), k)), x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k) }; } if (G.t >= 1) this.go = null; busy = true; }
     if (Math.abs(this.vx) > 1e-4 && !this.drag) { this.th += this.vx * dt; this.vx *= Math.exp(-dt * 4.2); busy = true; }
     const want = this.auto && !this.drag && !this.go && live ? 1 : 0; this.sway += (want - this.sway) * Math.min(1, dt * 0.9); if (want) this.swT += dt; this.swA = this.sway * 0.17 * Math.sin(this.swT * 0.24);

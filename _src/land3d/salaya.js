@@ -4,6 +4,7 @@
    (images/salaya/loc-01, main-01, overview-01, gallery-03). Heights are estimates from those photos.
    Plan frame F: u = depth from the front road (0 → 160 m, the back leg reaches 205), v = along the frontage, south → north. */
 import { C, Frame, LEAF, rng } from './kit.js';
+import { DARK, DECK, GLASS, LAWN, PATH, TIMBER, WHITE, along, barnhouse, blob, car, circle, cottage, glasshouse, inPoly, inset, lamp, lineDist, packing, pond, sala, scatter, shop, smooth, tunnelHouse, villa } from './pieces.js';
 
 export const OUTLINE = [[9.73, 3.34], [0, 6.12], [9.73, 75.22], [50.89, 71.33], [60.9, 136.67], [75.36, 131.67], [233.86, 87.73], [203.13, 4.17], [49.91, 47.83], [31, 17.8], [19.05, 0]];
 export const F = new Frame([203.13, 4.17], [-0.9617, 0.2741], [0.2741, 0.9617]);
@@ -11,47 +12,13 @@ export const toUV = ([x, y]) => { const a = x - 203.13, b = y - 4.17; return [a 
 const OUV = OUTLINE.map(toUV);
 
 export const PLOT = {
-  center: [117, 70], R: 170, lat: 13.8037, lon: 100.2726,
+  center: [117, 70], R: 170, dir: [0.2741, -0.9617], lat: 13.8037, lon: 100.2726,
   gate: F.p(-3, 52),
   hwy: [[-152, 199.6], [-40, 195.6], [48, 192.0], [150, 186.2], [248, 180.0], [373, 173.4]],
   front: [[250.8, 172], [246, 140], [241.4, 104], [238.6, 85.6], [231.2, 65], [220.8, 36.6], [208.5, 2.8], [196, -30], [183, -62], [170, -94]],
 };
 
-/* ───────── helpers ───────── */
-export function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
-function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
-const lineDist = (p, L, closed) => { let m = 1e9; for (let i = 0; i < L.length - (closed ? 0 : 1); i++) m = Math.min(m, segDist(p, L[i], L[(i + 1) % L.length])); return m; };
-function scatter(r, box, n, minD, ok) {
-  const out = []; let tries = 0;
-  while (out.length < n && tries++ < n * 40) { const p = [r.r(box[0], box[2]), r.r(box[1], box[3])]; if (!ok(p)) continue; if (out.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < minD)) continue; out.push(p); }
-  return out;
-}
-export function along(L, step, off = 0, from = 0) {
-  const out = []; let carry = from;
-  for (let i = 0; i < L.length - 1; i++) {
-    const [a, b] = [L[i], L[i + 1]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / len, dy = (b[1] - a[1]) / len;
-    let t = carry; for (; t < len; t += step) out.push([a[0] + dx * t - dy * off, a[1] + dy * t + dx * off, dx, dy]); carry = t - len;
-  }
-  return out;
-}
-const blob = (cx, cy, rx, ry, seed = 1, n = 30, wob = 0.16) => { const r = rng(seed), a = r() * 6, b = r() * 6; return Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2, k = 1 + wob * Math.sin(2 * t + a) + wob * 0.6 * Math.sin(3 * t + b); return [cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k]; }); };
-const circle = (cx, cy, r, n = 36) => Array.from({ length: n }, (_, i) => [cx + Math.cos(i / n * 6.28319) * r, cy + Math.sin(i / n * 6.28319) * r]);
-const smooth = (P, k = 6) => { const o = []; for (let i = 0; i < P.length - 1; i++) { const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)]; for (let j = 0; j < k; j++) { const t = j / k, a = t * t, b = a * t; o.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * a + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * b))); } } o.push(P[P.length - 1]); return o; };
-const inset = (P, d) => { const n = P.length, ar = P.reduce((s, p, i) => s + p[0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * p[1], 0), sg = ar > 0 ? 1 : -1; return P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], N = (q, w) => { const l = Math.hypot(w[0] - q[0], w[1] - q[1]); return [-(w[1] - q[1]) / l * sg, (w[0] - q[0]) / l * sg]; }, n1 = N(a, p), n2 = N(p, b), k = d / Math.max(0.35, 1 + n1[0] * n2[0] + n1[1] * n2[1]); return [p[0] + (n1[0] + n2[0]) * k, p[1] + (n1[1] + n2[1]) * k]; }); };
-export const PLOT_IN = (d) => inset(OUV, d);
-
-export function car(k, u, v, deg, col = '#F2F2F0', truck) {
-  k.at(u, v, deg, (q) => {
-    const dk = C('#23262B'), b = C(col), y = 0.3;
-    if (truck) { q.box(-0.4, 0, 4.6, 2.1, 2.5, C('#F3F2EE'), { y: 0.75 }); q.box(2.75, 0, 1.5, 2.0, 1.9, b, { y: 0.45 }); q.box(3.35, 0, 0.35, 1.8, 0.75, dk, { y: 1.5 }); for (const x of [-1.8, 2.6]) for (const s of [-1, 1]) q.box(x, s * 0.92, 0.85, 0.28, 0.85, dk); return; }
-    q.box(0, 0, 4.35, 1.78, 0.62, b, { y });
-    const T = [[-1.55, 0.92], [-1.0, 1.42], [0.55, 1.42], [1.25, 0.92]], hw = 0.80, tw = 0.68;
-    const L = T.map(([x, h]) => [x, h > 1 ? tw : hw, h]);
-    for (const s of [-1, 1]) q.face('m', L.map(([x, w, h]) => [x, s * w, h]), dk, [0, 0, 1]);
-    for (let i = 0; i < 3; i++) q.face('m', [[L[i][0], -L[i][1], L[i][2]], [L[i + 1][0], -L[i + 1][1], L[i + 1][2]], [L[i + 1][0], L[i + 1][1], L[i + 1][2]], [L[i][0], L[i][1], L[i][2]]], i === 1 ? b : dk, [0, 0, 0.5]);
-    for (const x of [-1.35, 1.35]) for (const s of [-1, 1]) q.box(x, s * 0.82, 0.62, 0.2, 0.6, dk);
-  });
-}
+const PLOT_IN = (d) => inset(OUV, d);
 
 /* ───────── surroundings: ivory, quiet ───────── */
 export function context(k) {
@@ -180,27 +147,7 @@ export function now(k) {
   for (const [t, x, y, s] of T) k.tree(t, x, y, s);
 }
 
-/* ───────── pieces for the ideas ───────── */
-const LAWN = '#93B269', PATH = '#E9E1D2', DECK = '#B98C62', WHITE = '#F8F6F1', TIMBER = '#A77B53', DARK = '#3E4247', GLASS = '#2C3B44';
-function pool(q, u, v, w, d) { q.obj(u, v); q.box(u, v, w + 1.6, d + 1.6, 0.22, C('#F1ECE1')); q.patch([[u - w / 2, v - d / 2], [u + w / 2, v - d / 2], [u + w / 2, v + d / 2], [u - w / 2, v + d / 2]], 0.24, C('#2F98AB'), { mat: 'w' }); }
-function pond(q, u, v, a, b, seed) { q.obj(u, v); q.prism(blob(u, v, a + 0.9, b + 0.9, seed), 0.14, C('#D9CFB8'), { mat: 'm', topMat: 'gnd', y: 0 }); q.patch(blob(u, v, a, b, seed), 0.17, C('#3E716C'), { mat: 'w' }); }
-function lounger(q, u, v, deg) { q.at(u, v, deg, (s) => { s.box(0, 0, 1.9, 0.7, 0.32, C('#FBFAF6'), { y: 0.12 }); s.box(-0.75, 0, 0.5, 0.7, 0.55, C('#FBFAF6'), { y: 0.3 }); }); }
-function parasol(q, u, v, col = '#FBF8F0') { q.obj(u, v); q.box(u, v, 0.1, 0.1, 2.5, C('#CFC9BE')); q.cyl(u, v, 1.7, 0.05, 2.4, 3.05, C(col), { n: 8, cap: false }); }
-function sala(q, u, v, w, d) { q.obj(u, v); q.box(u, v, w, d, 0.35, C(DECK)); for (const a of [-1, 1]) for (const b of [-1, 1]) q.box(u + a * (w / 2 - 0.35), v + b * (d / 2 - 0.35), 0.24, 0.24, 2.9, C(TIMBER)); q.hip(u, v, w, d, 2.9, 4.9, { roof: C(DARK), over: 0.8, edge: C('#2F3236'), soffit: C(TIMBER) }); q.glow(u, v, 6); }
-function lamp(q, u, v) { q.obj(u, v); q.box(u, v, 0.12, 0.12, 0.75, C('#4A4D50')); q.box(u, v, 0.22, 0.22, 0.2, C('#FFE9C4'), { y: 0.75, mat: 'e' }); q.glow(u, v, 3.6, 0.12, 0.26); }
-/** family member's house: one storey, dark pitched roof, veranda and glass front */
-function cottage(q, u, v, deg, o = {}) {
-  q.at(u, v, deg, (s) => {
-    const w = o.w || 9, d = o.d || 13.5, wall = C(WHITE), roof = C(o.roof || DARK); s.obj(0, 0);
-    s.box(-0.8, 0, w + 4.2, d + 1.6, 0.35, C('#E7DFD0')); s.box(-w / 2 - 1.5, 0, 2.7, d - 1, 0.4, C(DECK));
-    s.gable(0, 0, w, d, 3.5, 6.3, { axis: 'v', y: 0.35, wall, roof, over: 1.0, overEnd: 0.8, soffit: C(TIMBER), edge: C('#2F3236') });
-    s.box(-w / 2 - 0.02, 0.4, 0.12, d - 3, 2.45, C(GLASS), { y: 0.45, mat: 'g' }); for (let i = 0; i < 5; i++) s.box(-w / 2 - 0.06, 0.4 - (d - 3) / 2 + i * (d - 3) / 4, 0.16, 0.12, 2.5, C('#4B4E52'), { y: 0.42 });
-    for (const e of [-1, 1]) s.box(0, e * d / 2, w * 0.42, 0.12, 2.2, C(GLASS), { y: 0.6, mat: 'g' });
-    s.box(w / 2, -d * 0.2, 0.12, 2.6, 1.3, C(GLASS), { y: 1.5, mat: 'g' }); s.box(w / 2, d * 0.24, 0.12, 2.6, 1.3, C(GLASS), { y: 1.5, mat: 'g' });
-    s.gable(-w / 2 - 1.5, 0, 3, d - 1, 2.95, 3.3, { axis: 'v', walls: false, roof, over: 0.1, soffit: C(TIMBER), edge: C('#2F3236') });
-    for (const e of [-1, -0.33, 0.33, 1]) s.box(-w / 2 - 2.8, e * (d / 2 - 0.7), 0.18, 0.18, 2.9, C(TIMBER)); s.glow(-w / 2 - 2, 0, 8);
-  });
-}
+/* ───────── pieces that belong to this plot ───────── */
 function frontNew(q, col, gates) {                                 // clean white wall, planted, with a gate
   const g0 = gates[0], g1 = gates[1], seg = (v0, v1) => { const m = Math.max(1, Math.round((v1 - v0) / 10)); for (let i = 0; i < m; i++) { const a = v0 + (v1 - v0) * i / m, b = v0 + (v1 - v0) * (i + 1) / m; q.obj(fu((a + b) / 2), (a + b) / 2); q.strip([[fu(a) + 0.4, a], [fu(b) + 0.4, b]], 0.3, 0, C(WHITE), { h: 1.7, mat: 'm' }); } };
   seg(0.3, g0); seg(g1, 88.3); for (const v of gates) { q.obj(fu(v), v); q.box(fu(v) + 0.4, v, 1.1, 1.1, 2.7, C(col)); q.box(fu(v) + 0.4, v, 1.3, 1.3, 0.16, C(WHITE), { y: 2.7 }); q.glow(fu(v), v, 5); }
@@ -216,18 +163,7 @@ export function family(k) {
     q.obj(20, 51); q.patch([[fu(47.5), 47.5], [40, 47.6], [40, 54.4], [fu(54.5), 54.5]], 0.08, P); q.patch(circle(48, 51, 12.4, 44), 0.085, P); q.strip(lane, 4, 0.08, P);
     q.obj(48, 51); q.prism(circle(48, 51, 4.6, 30), 0.35, C('#EFE9DC'), { mat: 'm', topMat: 'gnd', top: C('#86A860'), kind: 2 }); q.tree('broad', 48, 51, 1.25, null, 0.3); for (let i = 0; i < 10; i++) q.tree('bush', 48 + Math.cos(i * 0.628) * 3.5, 51 + Math.sin(i * 0.628) * 3.5, 0.62, LEAF.flower, 0.3);
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { q.tree('palm', 3 + i * 6.2, 51 + s * 5.8, 1.06); lamp(q, 6 + i * 6.2, 51 + s * 4.3); }
-    // main house: long white base, timber upper floor, deep flat roofs
-    const wall = C(WHITE), slab = C('#FDFCF8'), g = C(GLASS), tim = C(TIMBER); q.obj(75, 50);
-    q.box(76, 50, 19, 35, 0.4, C('#E9E2D4'));
-    q.box(75, 50, 12, 30, 3.3, wall, { y: 0.4 }); q.box(80.4, 38.5, 9, 9, 3.3, wall, { y: 0.4 }); q.box(80.4, 38.5, 11, 11, 0.36, slab, { y: 3.7 });
-    q.box(75, 50, 15.4, 33.4, 0.38, slab, { y: 3.7 }); q.box(75.6, 47, 10.4, 21, 3.1, tim, { y: 4.08 }); q.box(75.6, 47, 13.2, 24, 0.36, slab, { y: 7.18 });
-    q.box(75.6, 47, 12.2, 23, 0.05, C('#DAD3C6'), { y: 7.54 }); for (const v of [40, 44.5, 49]) q.box(77.8, v, 2.2, 2.2, 0.34, C('#F4F1EA'), { y: 7.56, topMat: 'g', top: C('#7E95A3') }); q.box(72.4, 54.5, 3, 4, 0.5, C('#C9C3B8'), { y: 7.56 }); q.box(80.4, 38.5, 10, 10, 0.05, C('#DAD3C6'), { y: 4.06 }); q.box(75, 61.6, 14.2, 8.6, 0.05, C('#DAD3C6'), { y: 4.08 });
-    q.box(68.98, 44, 0.14, 13, 2.5, g, { y: 0.7, mat: 'g' }); q.box(68.98, 59.5, 0.14, 8, 2.5, g, { y: 0.7, mat: 'g' }); q.box(81.05, 54, 0.14, 19, 2.7, g, { y: 0.6, mat: 'g' }); q.box(70.36, 47, 0.14, 16, 2.1, g, { y: 4.6, mat: 'g' }); q.box(80.84, 47, 0.14, 17, 2.3, g, { y: 4.5, mat: 'g' });
-    for (let i = 0; i < 17; i++) q.box(70.1, 39.6 + i * 0.95, 0.24, 0.12, 2.9, C('#8F6845'), { y: 4.15 }); for (let i = 0; i < 8; i++) q.box(81.16, 45 + i * 2.6, 0.16, 0.14, 2.8, C('#4B4E52'), { y: 0.5 });
-    for (const e of [35.1, 64.9]) q.box(75, e, 6, 0.14, 2.3, g, { y: 0.8, mat: 'g' });
-    q.box(65.4, 51, 5.4, 7.4, 0.3, slab, { y: 3.3 }); for (const s of [-1, 1]) q.box(63.4, 51 + s * 3.2, 0.3, 0.3, 3.3, tim); q.box(69, 51, 0.3, 2.4, 2.7, tim, { y: 0.4 }); q.glow(64, 51, 9);
-    q.box(88, 50, 8.6, 30, 0.36, C(DECK)); q.glow(84, 54, 13); pool(q, 97.4, 50, 7.4, 21); q.glow(97.4, 50, 14);
-    for (let i = 0; i < 4; i++) { q.obj(89.6, 42 + i * 5); lounger(q, 89.8, 41 + i * 5.2, 0); } parasol(q, 89.4, 43.6); parasol(q, 89.4, 54);
+    villa(q, 75, 50); const wall = C(WHITE), slab = C('#FDFCF8');
     sala(q, 98, 68.500, 6.6, 6.6); q.strip(smooth([[93, 60.5], [95.5, 63], [98, 65]], 4), 1.8, 0.08, P);
     // garage
     q.obj(55, 74); q.box(47.5, 73.6, 15, 9.4, 3.1, wall); q.box(47.5, 73.6, 17, 11, 0.32, slab, { y: 3.1 }); q.box(47.5, 73.6, 15.8, 9.8, 0.16, slab, { y: 3.42, topMat: 'gnd', top: C('#8DA968') }); for (let i = 0; i < 3; i++) q.box(42.6 + i * 4.8, 68.85, 3.9, 0.12, 2.5, C('#6F665C'), { y: 0.1 }); q.patch([[40, 68.9], [55, 68.9], [54, 62], [44, 62]], 0.082, P); car(q, 44, 65.6, 88, '#2F3338'); car(q, 57.4, 53, 60, '#F4F4F2');
@@ -253,19 +189,17 @@ export function farm(k) {
     q.obj(70, 51); q.patch([[fu(47), 47], [158, 47.6], [158, 53.2], [fu(55), 55]], 0.08, P); q.patch([[38, 53], [43, 53], [43, 85.5], [38, 85.5]], 0.078, P); q.patch([[38, 4], [42, 4], [42, 48], [38, 48]], 0.078, P); q.patch([[93, 4], [97, 4], [97, 48], [93, 48]], 0.078, P);
     q.strip(smooth([[156, 50], [164, 40], [168, 20], [176, 6], [186, -10], [187, -44]], 6), 3.6, 0.079, P);
     // shop, café and parking by the road
-    q.obj(20, 69); q.box(20, 69, 20, 25, 0.25, C('#E9E2D4')); q.gable(22, 70, 12, 19, 4.1, 8, { axis: 'v', y: 0.25, wall: C(WHITE), roof: C(DARK), over: 0.7, soffit: C(TIMBER), edge: C('#2F3236') }); q.box(15.96, 70, 0.14, 15, 3, C(GLASS), { y: 0.5, mat: 'g' }); for (let i = 0; i < 7; i++) q.box(15.9, 63 + i * 2.33, 0.18, 0.16, 3.1, C(TIMBER), { y: 0.4 }); for (const s of [-1, 1]) q.box(22, 70 + s * 9.55, 6, 0.14, 4.6, C(GLASS), { y: 0.5, mat: 'g' });
-    q.box(12.4, 70, 6.4, 18, 0.2, C(TIMBER), { y: 3.2 }); for (const v of [61.6, 66, 70.4, 74.8, 78.4]) q.box(9.6, v, 0.2, 0.2, 3.2, C(TIMBER)); q.glow(12, 70, 13); for (const [u, v] of [[7, 60.500], [7, 66], [7, 78]]) parasol(q, u, v, '#EBD9A8'); q.box(33, 72, 6, 9, 3, C(WHITE), { top: C('#E5DECF') });
+    shop(q, 22, 70);
     q.obj(18, 26); q.patch([[2, 10], [33, 10], [33, 44.5], [2, 44.5]], 0.075, C('#D5CDBE')); for (let i = 0; i <= 9; i++) for (const u of [7.5, 27.5]) q.patch([[u - 2.6, 12 + i * 3.3 - 0.06], [u + 2.6, 12 + i * 3.3 - 0.06], [u + 2.6, 12 + i * 3.3 + 0.06], [u - 2.6, 12 + i * 3.3 + 0.06]], 0.09, C('#FBF8F1')); q.box(17.5, 26.5, 2.6, 28, 0.2, C('#F0EADC'), { top: C('#8FAE66') });
     [[0, 7.5, '#F2F2F0'], [1, 7.5, '#3A3D42'], [3, 7.5, '#7B1F22'], [4, 7.5, '#E5E3DD'], [6, 7.5, '#5D6B78'], [0, 27.5, '#F4F4F2'], [2, 27.5, '#DAD7D0'], [3, 27.5, '#2F3338'], [7, 27.5, '#F0F0EE'], [5, 27.5, '#8E9AA3']].forEach(([i, u, c]) => car(q, u, 13.65 + i * 3.3, u < 10 ? 180 : 0, c));
     // tunnels
-    for (let i = 0; i < 10; i++) { const u = 51 + i * 9.7; q.obj(u, 69); q.patch([[u - 4, 56.5], [u + 4, 56.5], [u + 4, 82.5], [u - 4, 82.5]], 0.07, soil, { kind: 4 }); for (let j = 0; j < 4; j++) q.box(u - 2.85 + j * 1.9, 69.5, 1.15, 24.4, 0.55, C('#8B6B4C'), { topMat: 'gnd', top: C(['#7DA648', '#96BC55', '#6E9A40', '#A3C35E', '#88AE4B'][(i + j) % 5]) }); q.tunnel(u, 69.5, 8.2, 26.4, 4.3, 1.5, C('#FBFCFA')); }
+    for (let i = 0; i < 10; i++) tunnelHouse(q, 51 + i * 9.7, 69.5, 0, i);
     // open beds
     const beds = ['#6F9A3E', '#8DB34A', '#A9C75F', '#7B4A57', '#9DBF55', '#5F8C3C', '#C3CF6B']; for (let i = 0; i < 23; i++) { const u = 45.6 + i * 2.06; q.obj(u, 25); q.box(u, 25.500, 1.35, 41, 0.36, C('#9C7B58'), { topMat: 'gnd', top: C(beds[(Math.floor(i / 3) * 2 + (i % 3 === 1 ? 1 : 0)) % 7]) }); }
     // glasshouse: four ridges
-    for (let i = 0; i < 4; i++) { const u = 102.5 + i * 7.2; q.obj(113, 26); q.gable(u, 26, 7.2, 36, 3.6, 5.4, { axis: 'v', wall: C('#F6FAF8'), roof: C('#F6FAF8'), roofMat: 'f', wallMat: 'f', over: 0, overEnd: 0, th: 0.05, edge: C('#F4F4F0'), soffit: C('#F4F4F0'), endMat: 'f' }); for (let j = 0; j <= 9; j++) { const v = 8 + j * 4; q.bar([u - 3.6, v, 3.6], [u, v, 5.4], 0.1, C('#FBFBF8')); q.bar([u + 3.6, v, 3.6], [u, v, 5.4], 0.1, C('#FBFBF8')); q.box(u - 3.6, v, 0.12, 0.12, 3.6, C('#FBFBF8')); if (i === 3) q.box(u + 3.6, v, 0.12, 0.12, 3.6, C('#FBFBF8')); } for (let j = 0; j < 3; j++) q.box(u - 2.2 + j * 2.2, 26, 1.3, 33.5, 0.95, C('#EFEFEA'), { topMat: 'gnd', top: C(['#86B34A', '#A4C95A', '#739F3F'][(i + j) % 3]) }); }
+    glasshouse(q, 113.3, 26);
     // packing house with solar roof, tanks, pond
-    q.obj(149.500, 69); q.box(149, 69, 24, 24, 0.2, C('#D9D2C3')); q.gable(150.5, 70, 15, 19, 5.2, 7.2, { axis: 'v', y: 0.2, wall: C(WHITE), roof: C('#EDEBE4'), over: 0.8, edge: C('#D5D1C7') }); for (let i = 0; i < 3; i++) q.box(142.96, 64 + i * 6, 0.12, 4, 3.6, C('#6D8B57'), { y: 0.25 });
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const a = 1.0 + j * 3.2, b = a + 2.9, h = (x) => 7.2 - x * 2 / 7.5 + 0.16, v = 62.4 + i * 4.3; q.face('m', [[150.5 + s * a, v, h(a)], [150.5 + s * b, v, h(b)], [150.5 + s * b, v + 3.9, h(b)], [150.5 + s * a, v + 3.9, h(a)]], C('#2B4473'), [150.5, v + 2, 0]); for (const f of [1.3, 2.6]) q.face('m', [[150.5 + s * a, v + f - 0.04, h(a) + 0.03], [150.5 + s * b, v + f - 0.04, h(b) + 0.03], [150.5 + s * b, v + f + 0.04, h(b) + 0.03], [150.5 + s * a, v + f + 0.04, h(a) + 0.03]], C('#8FA3C6'), [150.5, v + 2, 0]); }
+    packing(q, 150.5, 70);
     car(q, 139.4, 66, 178, '#6D8B57', true); car(q, 139.4, 75, 182, '#F2F2EE', true); for (const [u, v] of [[133.5, 58.5], [133.5, 63.3]]) { q.obj(u, v); q.cyl(u, v, 1.9, 1.9, 0, 4.4, C('#D7DBDD'), { n: 20 }); q.cyl(u, v, 1.9, 0.2, 4.4, 5.1, C('#C5CACD'), { n: 20 }); }
     pond(q, 146, 25, 9.5, 14, 4); q.box(146, 41.5, 3, 2.4, 2, C(WHITE), { top: C(DARK) });
     // orchard in the back leg
@@ -282,21 +216,14 @@ export function holiday(k) {
     const P = C('#E6DDC9'), drive = smooth([[fu(52), 52], [8, 53], [22, 60], [38, 63], [52, 58], [60, 52]], 7);
     q.obj(80, 44); q.patch(OUV, 0.05, C('#97B46D'), { kind: 2 }); edgeWall(q, 2.15, 0.24, C('#EFEADF')); frontNew(q, '#5A4B40', [48.5, 56]);
     q.obj(30, 56); q.strip(drive, 4.4, 0.08, P); q.patch(circle(60, 51, 8, 36), 0.082, P);
-    // the house: long dark gable, glass ends, a wing and a deck to the garden
-    const roof = C('#3A3E43'), tim = C(TIMBER), g = C(GLASS), wall = C(WHITE); q.obj(76, 46);
-    q.box(77, 46, 16, 37, 0.45, C('#E9E2D4'));
-    q.gable(76, 44, 10.5, 31, 3.9, 9.2, { axis: 'v', y: 0.45, wall: tim, roof, over: 0.7, overEnd: 1.5, soffit: C('#C79B70'), edge: C('#2A2D31') });
-    for (const s of [-1, 1]) { const e = 44 + s * 15.56; q.face('g', [[71.6, e, 0.6], [80.4, e, 0.6], [80.4, e, 4], [76, e, 8.5], [71.6, e, 4]], g, [76, 44, 3]); for (const u of [71.6, 73.8, 76, 78.2, 80.4]) q.box(u, e + s * 0.05, 0.14, 0.14, u === 76 ? 8.3 : Math.abs(u - 76) > 4 ? 3.6 : 6, C('#4B4E52'), { y: 0.45 }); }
-    q.box(81.3, 42, 0.14, 21, 2.9, g, { y: 0.6, mat: 'g' }); for (let i = 0; i < 9; i++) q.box(81.4, 32 + i * 2.5, 0.16, 0.14, 3, C('#4B4E52'), { y: 0.5 }); q.box(70.72, 40, 0.14, 9, 1.6, g, { y: 1.7, mat: 'g' }); q.box(70.72, 52, 0.14, 4.6, 2.8, g, { y: 0.5, mat: 'g' });
-    q.gable(87, 63, 19, 8.5, 3.6, 7.6, { axis: 'u', y: 0.3, wall, roof, over: 0.7, overEnd: 1.1, soffit: C('#C79B70'), edge: C('#2A2D31') }); q.box(87, 63, 18, 9.500, 0.3, C('#E9E2D4')); q.box(87, 58.7, 14, 0.14, 2.7, g, { y: 0.5, mat: 'g' }); q.face('g', [[96.56, 60, 0.6], [96.56, 66, 0.6], [96.56, 66, 3.6], [96.56, 63, 6.6], [96.56, 60, 3.6]], g, [87, 63, 3]); q.box(78.6, 50, 1.2, 1.6, 10.4, C('#B9B1A4'));
-    q.box(87, 42.5, 11.6, 29, 0.42, C(DECK)); q.glow(85, 44, 16); q.glow(76, 28, 10); pool(q, 95.5, 41, 5, 24); q.glow(95.500, 41, 14); for (let i = 0; i < 3; i++) lounger(q, 89.6, 34 + i * 4.6, 0); parasol(q, 89, 50.5); parasol(q, 89, 36.4);
+    barnhouse(q, 76, 46);
     q.obj(62, 68); q.box(59.5, 69.5, 9, 7, 0.24, C('#4A4D51'), { y: 2.7 }); for (const a of [-1, 1]) for (const b of [-1, 1]) q.box(59.5 + a * 4.1, 69.5 + b * 3.1, 0.2, 0.2, 2.7, C(TIMBER)); q.patch([[54.5, 65.5], [64.5, 65.5], [64.5, 73.5], [54.5, 73.5]], 0.079, P); car(q, 57.4, 69.4, 88, '#F2F2F0'); car(q, 61.8, 69.4, 92, '#34404A');
     // pond, pier, pavilion
     pond(q, 117, 38, 11, 19, 12); q.obj(108, 33); q.box(107.5, 33, 9, 1.7, 0.4, C(DECK)); sala(q, 105, 14.500, 6, 6); q.obj(117, 36); q.prism(blob(118.5, 45, 3, 2.6, 5, 18), 0.4, C('#D9CFB8'), { mat: 'm', topMat: 'gnd', top: C('#8FAE66'), kind: 2 }); q.tree('broad', 118.500, 45, 0.85, null, 0.3);
     q.strip(smooth([[98, 27], [103, 19], [112, 13], [126, 13], [132, 26], [131.500, 48], [126, 61], [112, 64], [100, 60]], 6), 1.7, 0.075, P);
     // orchard: rows at the back and in the leg
     const L = PLOT_IN(5); for (let u = 138; u < 206; u += 6.4) for (let v = -52; v < 86; v += 6.4) if (inPoly(L, u, v) && Math.hypot(u - 183, v + 38) > 11) q.tree('fruit', u + r.r(-0.25, 0.25), v + r.r(-0.25, 0.25), r.r(0.98, 1.18));
-    q.obj(183, -38); q.patch(circle(183, -38, 7, 30), 0.078, P); for (let i = 0; i < 8; i++) q.box(183 + Math.cos(i * 0.785) * 4.4, -38 + Math.sin(i * 0.785) * 4.4, 1.0, 1.0, 0.45, C(TIMBER)); q.cyl(183, -38, 0.9, 0.9, 0, 0.45, C('#6E6961')); q.glow(183, -38, 9);
+    q.obj(183, -38); q.patch(circle(183, -38, 7, 30), 0.078, P); for (let i = 0; i < 8; i++) q.box(183 + Math.cos(i * 0.785) * 4.4, -38 + Math.sin(i * 0.785) * 4.4, 1.0, 1.0, 0.45, C(TIMBER)); q.cyl(183, -38, 0.9, 0.9, 0, 0.45, C('#6E6961')); q.glow(183, -38, 9, 0.12, 0.26);
     // front garden, loose groups of trees
     const no = (p) => inPoly(PLOT_IN(3.4), p[0], p[1]) && lineDist(p, drive) > 4.4 && Math.hypot(p[0] - 60, p[1] - 51) > 10.500 && !(p[0] > 52 && p[1] > 62 && p[1] < 76);
     for (const p of scatter(r, [0, 2, 66, 87], 46, 5.6, no)) q.tree(r.pick(['broad', 'tall', 'broad', 'round', 'flower', 'tall']), p[0], p[1], r.r(0.9, 1.25));
