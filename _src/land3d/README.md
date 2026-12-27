@@ -14,3 +14,7 @@ Rebuild after a change:
 5. `python3 _src/build.py`
 
 `bake/ground_salaya.py` turns the owner's drone photo into the ground texture of that plot. Heights are estimates from photos. Positions come from the outline in `_src/land/<plot>.json`, the satellite view and the owner's drone photos brought to the same scale. Tree types with `lo-`/`xlo-` in front are lighter, for large plots.
+
+## Vertical clips for posting
+
+`python3 _src/land3d/clip/film.py <folder> salaya farm1 farm3 kanchanaburi phetchabun` films one 14.5-second 1080 x 1920 clip per plot from the same model: morning on the land as it is, two ideas, evening with the lights on. The words, prices and chosen ideas stand at the top of `clip/clip.html`; change a price there too when it changes on the site. Everything to read stays clear of the buttons that TikTok, Reels and Shorts lay over a video. Check a few moments first with `--look 0,2.6,6.8,9.9,13.9`.

@@ -1,0 +1,42 @@
+<!doctype html><html lang="th"><head><meta charset="utf8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+Thai:wght@400;500&family=Sarabun:wght@400;500;600&display=block" rel="stylesheet">
+<style>body{margin:0;background:#888}canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}#c{visibility:hidden}</style></head><body><canvas id="c"></canvas><canvas id="o" width="1080" height="1920"></canvas>
+<script src="/clip.js"></script><script>
+// one vertical clip per plot. Everything to read stays inside x 84–930, y 285–1560: clear of the buttons and captions TikTok, Reels and Shorts lay over a video.
+const C={
+ salaya:{t:['ที่ดิน 10 ไร่','ศาลายา นครปฐม'],f:['เนื้อที่ 10-2-16 ไร่ · ถมแล้ว มีรั้วรอบ','ไร่ละ 35 ล้านบาท'],i:[['farm','ฟาร์มเกษตร',1.62,20,-2],['holiday','บ้านตากอากาศ',1.9,16,-2]],z:[1.5,8,-2]},
+ farm1:{t:['ฟาร์มไก่ดำ 8 ไร่','เมืองกาญจนบุรี'],f:['เนื้อที่ 8-2-21.2 ไร่ · โรงเรือน 14 โรง','เหมาทั้งกิจการ 89 ล้านบาท'],i:[['renewed','ฟาร์มโฉมใหม่',1.5,0,8],['town','บ้านและร้านค้า',1.45,8,12]],z:[1.24,4,6],late:.66},
+ farm3:{t:['ฟาร์มไก่ไทย 31 ไร่','เมืองกาญจนบุรี'],f:['เนื้อที่ 31-2-50 ไร่ · โรงเรือน 12 โรง','เหมาทั้งกิจการ 89 ล้านบาท'],i:[['renewed','ฟาร์มโฉมใหม่',1.4,-14,6],['complete','ฟาร์มครบวงจร',1.42,-10,0]],z:[1.18,0,0],late:.66},
+ kanchanaburi:{t:['รีสอร์ทเดิม 9 ไร่','ท่าม่วง กาญจนบุรี'],f:['เนื้อที่ 9-0-36 ไร่ · บ้านพัก 10 หลัง','ไร่ละ 2.9 ล้านบาท'],i:[['retreat','บ้านตากอากาศ',2,-16,34],['lodge','ที่พักขนาดเล็ก',2.1,-18,36]],z:[1.2,2,4]},
+ phetchabun:{t:['ที่ดิน 110 ไร่','บึงสามพัน เพชรบูรณ์'],f:['เนื้อที่ 110-1-59 ไร่ · ติดทางหลวง 2275','ไร่ละ 7 แสนบาท'],i:[['orchard','สวนผลไม้',1.9,-150,-70],['farmstay','ฟาร์มสเตย์',2.2,-168,-78]],z:[1.1,0,0]}};
+const slug=new URLSearchParams(location.search).get('s'),D=C[slug],S={...SITES[slug]},$=(i)=>document.getElementById(i),cl=(x)=>Math.min(1,Math.max(0,x)),io=(x)=>{x=cl(x);return x*x*(3-2*x)},ou=(x)=>1-(1-cl(x))**3,mx=(a,b,t)=>a+(b-a)*t;
+const FPS=30,LEN=14.5,N=FPS*LEN,A=3.6,B=7.2,E=10,NIGHTFALL=D.late||.8,W=1080,H=1920,X=84;
+const TH='"Noto Serif Thai"',SA='Sarabun',CO='"Cormorant Garamond"',o=$('o').getContext('2d',{alpha:false});
+let tone={top:'#EEE8DC',bottom:'#FBFAF6',el:0},base,v0,at=0,hour=-1,last=-1;const DAY={x:'#0A1F44',s:'#4C5670',g:'#A97F35',l:'rgba(10,31,68,.2)'},NIGHT={x:'#F7F4EC',s:'rgba(247,244,236,.84)',g:'#E0C284',l:'rgba(247,244,236,.36)'};
+/** a line of type, drawn once for day and once for night */
+const layer=(...lines)=>[DAY,NIGHT].map((P)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');for(const [s,y,font,k,sp] of lines){g.font=font;g.letterSpacing=(sp||0)+'px';g.fillStyle=P[k];g.fillText(s,X,y)}return c});
+const put=(L,a,dy=0)=>{if(a<=.002)return;const n=io((-.7-tone.el)/.35);if(n<1){o.globalAlpha=a*(1-n*n);o.drawImage(L[0],0,dy)}if(n>0){o.globalAlpha=a*(1-(1-n)*(1-n));o.drawImage(L[1],0,dy)}o.globalAlpha=1};
+const wash=(c,solid,end)=>{const y0=Math.min(solid,end),y1=Math.max(solid,end),g=o.createLinearGradient(0,y0,0,y1);for(let i=0;i<=10;i++){const t=i/10,k=solid<end?1-io(t):io(t);g.addColorStop(t,c+Math.round(255*k).toString(16).padStart(2,'0'))}o.fillStyle=g;if(solid<end)o.fillRect(0,0,W,end);else o.fillRect(0,end,W,H-end)};
+const fit=(s,z)=>{for(;;z--){o.font=`400 ${z}px ${TH}`;o.letterSpacing='0px';if(o.measureText(s).width<=840)return o.font=`400 ${z}px ${TH}`}};
+let L;const make=()=>{const big=`400 88px ${TH}`,it=`italic 400 88px ${TH}`,sm=`400 36px ${SA}`;
+ L={brand:layer(['SUKMART',222,`500 34px ${CO}`,'x',11.5],['LAND ESTATE',250,`500 15px ${SA}`,'s',4.4]),h1:layer([D.t[0],386,big,'x'],[D.t[1],506,it,'g']),q:layer(['ทำเป็นอะไรได้บ้าง',386,big,'x']),i0:layer([D.i[0][1],506,it,'g']),i1:layer([D.i[1][1],506,it,'g']),
+  f:layer([D.f[0],1452,sm,'s'],[D.f[1],1536,`400 66px ${TH}`,'x']),e:layer(['หมุนดูแปลงนี้ได้เองที่',1414,sm,'s'],['sukmartland.com/'+slug,1484,fit('sukmartland.com/'+slug,64),'g'],['เจ้าของขายเอง โทร 081-713-2111',1548,sm,'s'])};
+ const g=o;g.font=`400 30px ${SA}`;g.letterSpacing='0px';L.tw=g.measureText('ภาพแนวคิด').width;
+ for(const k of ['h1','i0','i1','f','e'])for(const c of L[k]){const d=c.getContext('2d').getImageData(931,0,149,H).data;let r=0;for(let i=3;i<d.length;i+=4)if(d[i]>8)r++;if(r)console.log('WIDE',slug,k,r)}};
+const tag=(a,dy)=>{if(a<=.002)return;const n=io((-.7-tone.el)/.35)>.5?NIGHT:DAY,x=X,y=540+dy,h=54;o.save();o.globalAlpha=a*.72;o.fillStyle=tone.top;o.beginPath();o.roundRect(x,y,L.tw+52,h,27);o.fill();o.globalAlpha=a;o.lineWidth=1.6;o.strokeStyle=n.l;o.stroke();o.fillStyle=n.x;o.font=`400 30px ${SA}`;o.letterSpacing='0px';o.fillText('ภาพแนวคิด',x+26,y+37);o.restore()};
+const v=window.v=new PlotViewer({canvas:$('c'),root:null,site:S,assets:'/assets/land3d/',still:true,keep:true,shadow:4096,date:new Date(new Date().getFullYear(),11,28),onTone(t){tone=t},onReady(){v.resize(W,H,1,{x0:0,y0:590,x1:W,y1:1400});base={...v.base};v0=v.view(0);
+ const ks=D.i.map((q)=>S.keys.indexOf(q[0]));ks.forEach((k)=>v.ensure(k));let n=2;ks.forEach((k)=>v.loadAO(k,()=>{if(--n)return;Promise.all([[`400 88px ${TH}`,'ที่ดินำ้ 10'],[`400 36px ${SA}`,'ที่ดินำ้ 10'],[`500 15px ${SA}`,'LAND'],[`500 74px ${CO}`,'sukmart']].map(([f,s])=>document.fonts.load(f,s))).then(()=>{make();sunset();window.ready=true})}))}});
+let day;const sunset=()=>{let a=17,b=19;for(let i=0;i<22;i++){const m=(a+b)/2;v.setTime(m);tone.el>-.6?a=m:b=m}const s=(a+b)/2,K=[[E,9.1],[E+.9,s-1.4],[E+1.35,s-.47],[E+1.7,s-.09],[E+2.4,s+.08],[E+3.2,s+NIGHTFALL]],n=K.length,g=K.slice(1).map((k,i)=>(k[1]-K[i][1])/(k[0]-K[i][0])),m=K.map((_,i)=>i&&i<n-1?2*g[i-1]*g[i]/(g[i-1]+g[i]):0);
+ day=(t)=>{let i=0;while(i<n-2&&t>K[i+1][0])i++;const d=K[i+1][0]-K[i][0],x=cl((t-K[i][0])/d),y=x*x,z=y*x;return K[i][1]*(2*z-3*y+1)+K[i+1][1]*(3*y-2*z)+d*(m[i]*(z-2*y+x)+m[i+1]*(z-y))}};
+/** draw picture number i of the clip (in order; jump=true skips to it) */
+window.draw=(i,jump)=>{const t=i/FPS,dt=jump?0:1/FPS;
+ const h=t<E?mx(7.06,9.1,io(t/3.3)):day(t);if(Math.abs(h-hour)>1e-4){hour=h;v.setTime(h)}v.lineAt(ou((t-.1)/2.4));
+ const want=t<A?0:t<B?1:2;if(want>at){at=want;v.show(S.keys.indexOf(D.i[want-1][0]))}if(jump&&v.tr&&t>(at==1?A:B)+1.9)v.finish();
+ v.go=null;v.auto=false;v.touched=true;v.base={...base};const p=io((t-A+.2)/2.9),q=io((t-B+.2)/2.7),r=io((t-E-.3)/3.3),[a,b]=D.i,z=Math.exp(mx(mx(mx(Math.log(.95),Math.log(1.02),t/A),Math.log(a[2]),p),Math.log(b[2]),q)*(1-r)+Math.log(D.z[0])*r);
+ v.th=v0.th+mx(-.42,.42,t/14);v.ph=v0.ph+.06*p-.02*r;v.zoom=z;v.tgt.set(mx(mx(a[3]*p,b[3],q),D.z[1],r),0,mx(mx(a[4]*p,b[4],q),D.z[2],r));
+ if(v.tr)v.tr.t=Math.min(1,v.tr.t+dt*.1);v.frame(dt,true);
+ o.globalAlpha=1;o.drawImage($('c'),0,0);wash(tone.top,430,840);wash(tone.bottom,1450,1230);
+ put(L.brand,1);const x1=io((t-A)/.4);put(L.h1,1-x1);const c=ou((t-A-.35)/.6);put(L.q,c,(1-c)*24);const d=ou((t-A-.5)/.6),s=io((t-B)/.35),u=ou((t-B-.3)/.6);put(L.i0,Math.min(d,1-s),(1-d)*24);put(L.i1,u,(1-u)*24);tag(c,(1-c)*24);
+ const f=ou((t-.9)/.7);put(L.f,Math.min(f,1-io((t-E-.1)/.5)),(1-f)*22);const e=ou((t-E-.7)/.7);put(L.e,e,(1-e)*22);return N};
+window.film=(i)=>{draw(i);return $('o').toDataURL('image/jpeg',.95)};
+</script></body></html>
