@@ -168,7 +168,16 @@ export class PlotViewer {
   }
   /** plan position under a stage point (css px) */
   pick(x, y) { const v = new Vector3(x / this.w * 2 - 1, 1 - y / this.h * 2, 0.5).unproject(this.cam).sub(this.cam.position); if (v.y > -1e-4) return null; const t = -this.cam.position.y / v.y; return { x: this.cam.position.x + v.x * t, z: this.cam.position.z + v.z * t }; }
-  markLabels() { const k = this.site.keys[this.state]; this.labels.forEach((l) => { const on = l.m.includes(k) || (l.m.includes('dim') && this.dims) || l.m.includes('all'); if (on !== l.on) { l.on = on; l.el.classList.toggle('on', on); } }); }
+  markLabels() { const k = this.site.keys[this.state]; this.labels.forEach((l) => { const on = l.m.includes('all') || l.m.includes(this.dims ? 'dim' : k); if (on !== l.on) { l.on = on; l.el.classList.toggle('on', on); } }); this.spreadNow = true; }
+  /** labels that would lie on top of each other: lift the farther one */
+  spread() {
+    this.spreadNow = false; const put = [], L = this.labels.filter((l) => l.on && !l.out && l.x != null).sort((a, b) => b.y - a.y);
+    for (const l of L) {
+      const w = l.w || (l.w = l.el.firstElementChild.offsetWidth); let up = 0;
+      for (let n = 0; n < 5; n++) { const c = l.y - 40 - up, hit = put.find((p) => Math.abs(p.x - l.x) < (p.w + w) / 2 + 6 && Math.abs(p.c - c) < 32); if (!hit) break; up = l.y - 40 - hit.c + 32.5; }
+      up = Math.round(up); put.push({ x: l.x, w, c: l.y - 40 - up }); if (l.up !== up) { l.up = up; l.el.style.setProperty('--l', up + 'px'); }
+    }
+  }
   setDims(on) { this.dims = on; this.line.visible = true; this.markLabels(); this.dirty(); }
   dirty() { this.need = true; if (this.onNeed) this.onNeed(); }
   /** advance and draw; returns true while something is moving */
@@ -180,7 +189,7 @@ export class PlotViewer {
     const want = this.auto && !this.drag && !this.go && live ? 1 : 0; this.sway += (want - this.sway) * Math.min(1, dt * 0.9); if (want) this.swT += dt; this.swA = this.sway * 0.17 * Math.sin(this.swT * 0.24);
     if (live) { this.moveCars(dt); busy = true; }
     this.place(); this.r.render(this.scene, this.cam); this.need = false;
-    if (this.labels.length) { const v = new Vector3(); for (const l of this.labels) { if (!l.on) continue; v.copy(l.p).project(this.cam); const x = (v.x + 1) / 2 * this.w, y = (1 - v.y) / 2 * this.h, out = v.z > 1 || x < 4 || x > this.w - 4 || y < this.free.y0 + 44 || y > this.free.y1 + 30; l.el.classList.toggle('off', out); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } }
+    if (this.labels.length) { const v = new Vector3(); for (const l of this.labels) { if (!l.on) continue; v.copy(l.p).project(this.cam); const x = (v.x + 1) / 2 * this.w, y = (1 - v.y) / 2 * this.h, out = v.z > 1 || x < 4 || x > this.w - 4 || y < this.free.y0 + 44 || y > this.free.y1 + 30; l.el.classList.toggle('off', out); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; l.x = x; l.y = y; l.out = out; } if (this.spreadNow || (this.nf = (this.nf || 0) + 1) % 14 === 0) this.spread(); }
     if (this.north) this.north.style.transform = `rotate(${((this.th + this.swA) / RAD).toFixed(1)}deg)`;
     return busy;
   }
