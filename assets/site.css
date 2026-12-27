@@ -3973,7 +3973,9 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
   .ital,.portfolio-title em,.section-title em,.coll-title em,.card-title em,.hero-img-tag,.idea-n,sup,em{font-variant-numeric:lining-nums}
   body[data-lang="th"] :is(.stat,.hero-stat) .l{letter-spacing:.02em;font-size:13px;line-height:1.55;text-transform:none}
   .hero-foot-l{letter-spacing:.04em;font-size:13px}
-  .hero-stats{grid-template-columns:.9fr .9fr 1.2fr}
+  .hero-text{min-width:0}
+  .hero-stats{grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr)}
+  .hero-stat .l,.stat .l{overflow-wrap:anywhere;hyphens:auto}
 
   /* share sits in the bar (and in the menu on narrow phones); the brochure button is in the page. Nothing floats over the numbers any more */
   .nav-inner{max-width:calc(1400px + 2*clamp(20px,4vw,56px))}
@@ -3982,7 +3984,8 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
   .nav-share-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .nav-share:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
   @media (hover:hover){.nav-share:hover{background:rgba(201,169,97,.16)}}
-  @media (max-width:379px){.nav-share{display:none}}
+  @media (max-width:379px){.nav-share{display:none}.sukmart-mark{font-size:16px;letter-spacing:.16em}.lang-dd-btn{padding:0 9px;gap:5px}}
+  @media (max-width:439px){body:not([data-lang="th"]) .nav-share{display:none}}
 
   /* plot page: photo first on one column, photo beside the headline from 840 px */
   .hero-detail{overflow:clip}
@@ -4003,6 +4006,8 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
     .hero-content{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4.4vw,64px);align-self:start}
     .hero-img{position:sticky;top:100px;aspect-ratio:auto;height:clamp(420px,calc(100svh - 160px),690px);margin-right:calc(-1*max(clamp(20px,4vw,56px),(100vw - 1400px)/2));border-radius:6px 0 0 6px}
     h1.hero-title{font-size:clamp(36px,4.9vw,78px)}
+    body:is([data-lang="en"],[data-lang="ru"],[data-lang="ko"],[data-lang="zh"]) .hero-title{font-size:clamp(30px,3.7vw,56px) !important}
+    body[data-lang="ja"] .hero-title{font-size:clamp(28px,3.3vw,50px) !important}
   }
 
   /* front page: the five plots under the headline */
@@ -4060,7 +4065,7 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
 .l3d-north .a{fill:var(--gold)}.l3d-north .b{fill:none;stroke:var(--glass-tx);stroke-width:1;stroke-linejoin:round;opacity:.55}
 .l3d-north text{font:600 10px/1 Sarabun,sans-serif;fill:var(--glass-tx);text-anchor:middle}
 .l3d-hint{font-size:13px;line-height:1.5;color:var(--tx2);margin-right:auto;transition:color .6s}
-.l3d-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:999px;background:var(--glass);color:var(--glass-tx);
+.l3d-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;padding:0 12px;border:1px solid var(--hair);border-radius:999px;background:var(--glass);color:var(--glass-tx);
   font-size:13.5px;font-weight:500;line-height:1;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .2s cubic-bezier(.2,.8,.2,1)}
 .l3d-btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .l3d-btn.txt{padding:0 16px 0 13px}
@@ -4109,7 +4114,7 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
 
 @media (min-width:480px) and (max-width:859px){.l3d .section-title{font-size:clamp(34px,6vw,46px)}.l3d-tab{font-size:14.5px}}
 @media (min-width:860px){
-  .l3d-ui{grid-template-columns:clamp(300px,27vw + 60px,390px) minmax(0,1fr);column-gap:clamp(20px,3.4vw,64px);grid-template-rows:1fr auto auto auto 1fr;min-height:clamp(600px,calc(100svh - 72px),900px);padding-top:32px;padding-bottom:28px}
+  .l3d-ui{grid-template-columns:clamp(322px,27vw + 60px,390px) minmax(0,1fr);column-gap:clamp(20px,3.4vw,64px);grid-template-rows:1fr auto auto auto 1fr;min-height:clamp(600px,calc(100svh - 72px),900px);padding-top:32px;padding-bottom:28px}
   .l3d-head{grid-area:2/1}.l3d-panel{grid-area:3/1;margin-top:26px}.l3d-note{grid-area:4/1}
   .l3d-space{grid-area:1/2/6/3;margin:0 calc(-1*clamp(20px,4vw,56px)) 0 0}
   .l3d-tools{grid-area:5/2;align-self:end;justify-self:end;margin:0}
@@ -4118,7 +4123,16 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
   .l3d-head::before,.l3d-panel::before{display:none}
   .l3d-btn.zoom{display:inline-flex}
 }
+@media (min-width:860px) and (max-width:1023px){.l3d-tab{font-size:13px;padding:0 5px}}
+@media (min-width:860px) and (max-height:740px){
+  .l3d-ui{min-height:calc(100svh - 76px);padding-top:18px;padding-bottom:16px}
+  .l3d .section-num{margin-bottom:8px;font-size:16px}.l3d .section-title{font-size:30px}.l3d .section-lead{margin-top:8px;font-size:14.5px;line-height:1.65}
+  .l3d-panel{margin-top:16px}.l3d-caps{margin:12px 0 2px}.l3d-cap-d{font-size:14.5px;line-height:1.6}.l3d-note{margin-top:0;font-size:12px;line-height:1.6}
+}
 @media (hover:hover){.l3d-btn:hover{border-color:var(--gold)}.l3d-tab:not(.on):hover{background:rgba(201,169,97,.16)}}
+
+/* no WebGL (or the file did not arrive): the still picture and its caption remain, the controls go */
+.l3d.no-gl :is(.l3d-tools,.l3d-tabs,.l3d-sun){display:none}
 
 /* full screen */
 html.l3d-lock{overflow:hidden}

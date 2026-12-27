@@ -473,7 +473,9 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
   .ital,.portfolio-title em,.section-title em,.coll-title em,.card-title em,.hero-img-tag,.idea-n,sup,em{font-variant-numeric:lining-nums}
   body[data-lang="th"] :is(.stat,.hero-stat) .l{letter-spacing:.02em;font-size:13px;line-height:1.55;text-transform:none}
   .hero-foot-l{letter-spacing:.04em;font-size:13px}
-  .hero-stats{grid-template-columns:.9fr .9fr 1.2fr}
+  .hero-text{min-width:0}
+  .hero-stats{grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.2fr)}
+  .hero-stat .l,.stat .l{overflow-wrap:anywhere;hyphens:auto}
 
   /* share sits in the bar (and in the menu on narrow phones); the brochure button is in the page. Nothing floats over the numbers any more */
   .nav-inner{max-width:calc(1400px + 2*clamp(20px,4vw,56px))}
@@ -482,7 +484,8 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
   .nav-share-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .nav-share:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
   @media (hover:hover){.nav-share:hover{background:rgba(201,169,97,.16)}}
-  @media (max-width:379px){.nav-share{display:none}}
+  @media (max-width:379px){.nav-share{display:none}.sukmart-mark{font-size:16px;letter-spacing:.16em}.lang-dd-btn{padding:0 9px;gap:5px}}
+  @media (max-width:439px){body:not([data-lang="th"]) .nav-share{display:none}}
 
   /* plot page: photo first on one column, photo beside the headline from 840 px */
   .hero-detail{overflow:clip}
@@ -503,6 +506,8 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
     .hero-content{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4.4vw,64px);align-self:start}
     .hero-img{position:sticky;top:100px;aspect-ratio:auto;height:clamp(420px,calc(100svh - 160px),690px);margin-right:calc(-1*max(clamp(20px,4vw,56px),(100vw - 1400px)/2));border-radius:6px 0 0 6px}
     h1.hero-title{font-size:clamp(36px,4.9vw,78px)}
+    body:is([data-lang="en"],[data-lang="ru"],[data-lang="ko"],[data-lang="zh"]) .hero-title{font-size:clamp(30px,3.7vw,56px) !important}
+    body[data-lang="ja"] .hero-title{font-size:clamp(28px,3.3vw,50px) !important}
   }
 
   /* front page: the five plots under the headline */

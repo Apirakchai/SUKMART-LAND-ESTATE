@@ -73,7 +73,7 @@ export class PlotViewer {
     const g = k.build(steady, { env: this.env, clip: true, name: 'ctx' }); this.ctxGroup = g; this.scene.add(g);
     // the plinth
     const R = P.R, side = new Mesh(new CylinderGeometry(R, R - 1.2, 7, 160, 1, true), patchPlain(new MeshStandardMaterial({ color: '#E5DCCB', roughness: 0.9 }))); side.position.y = -3.52; side.receiveShadow = false; this.scene.add(side);
-    const rim = this.rim = new Mesh(new TorusGeometry(R - 0.1, 0.42, 8, 200), new MeshStandardMaterial({ color: '#C9A45C', roughness: 0.34, metalness: 0.55, envMap: this.env, envMapIntensity: 1.1 })); rim.rotation.x = Math.PI / 2; rim.position.y = -0.1; this.scene.add(rim);
+    const rim = this.rim = new Mesh(new TorusGeometry(R + 0.05, 0.62, 8, 220), new MeshStandardMaterial({ color: '#C9A45C', roughness: 0.34, metalness: 0.55, envMap: this.env, envMapIntensity: 1.1 })); rim.rotation.x = Math.PI / 2; rim.position.y = -0.1; this.scene.add(rim);
     const sh = this.under = new Mesh(new PlaneGeometry(R * 3.1, R * 3.1), new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false })); sh.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvq=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <opaque_fragment>', 'float d=length(vq-.5)*2.*1.55;float a=(1.-smoothstep(.80,1.5,d));gl_FragColor=vec4(diffuse,a*a*.34);'); };
     sh.material.color.set('#5b4c37'); sh.rotation.x = -Math.PI / 2; sh.position.y = -7.4; sh.renderOrder = -2; this.scene.add(sh);
     // boundary: a gold line with corner pins; the frontage is wider
@@ -134,7 +134,7 @@ export class PlotViewer {
     this.r.shadowMap.needsUpdate = true; if (this.o.onTone) this.o.onTone({ top: '#' + mix('c0').getHexString(), bottom: '#' + mix('c1').getHexString(), dark: e < -0.55, el: e }); this.dirty();
   }
   dimAll() {
-    this.scene.traverse((o) => { const m = o.material; if (!m) return; if (o.name.endsWith(':e')) m.emissiveIntensity = this.night * 2.4; if (m.envMap) { m.userData.env ??= m.envMapIntensity; m.envMapIntensity = m.userData.env * (1 - 0.86 * this.night); } });
+    this.scene.traverse((o) => { const m = o.material; if (!m) return; if (o.name.endsWith(':e')) m.emissiveIntensity = this.night * 2.4; if (o.name.endsWith(':f')) m.emissiveIntensity = this.night * 0.62; if (m.envMap) { m.userData.env ??= m.envMapIntensity; m.envMapIntensity = m.userData.env * (1 - 0.86 * this.night); } });
   }
   /** free: the part of the stage the model may use, in css px {x0,y0,x1,y1} */
   resize(w, h, dpr, free) {

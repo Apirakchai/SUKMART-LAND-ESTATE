@@ -30,7 +30,7 @@ MODEL = {
         "lead": "อาคาร ต้นไม้ และถนนวางตามตำแหน่งจริง เลื่อนเวลาเพื่อดูแดดและเงาของแต่ละช่วงวัน",
         "note": "ขอบเขตแปลงตามข้อมูลของกรมที่ดิน ความสูงของอาคารและต้นไม้ประเมินจากภาพถ่าย ส่วนแบบบ้านและฟาร์มเป็นภาพแนวคิด ยังไม่มีอยู่จริงบนที่ดิน",
         "modes": [
-            dict(k="now", tab="ตอนนี้", t="สภาพที่ดินวันนี้", d="ถมแล้ว มีรั้วรอบ มีโรงเรือนและอาคารเดิมกลางแปลง ด้านหน้ามีต้นไม้ใหญ่และป้อมยาม"),
+            dict(k="now", tab="ตอนนี้", t="สภาพที่ดินจริง", d="ถมแล้ว มีรั้วรอบ มีโรงเรือนและอาคารเดิมกลางแปลง ด้านหน้ามีต้นไม้ใหญ่และป้อมยาม"),
             dict(k="family", tab="บ้านครอบครัว", idea=0, labels=[((72, 60), 9, "บ้านหลัก · ที่จอดรถ"), ((112, 18), 2, "สวน · สระว่ายน้ำ"), ((144, 66), 8, "บ้านพักญาติ")]),
             dict(k="farm", tab="ฟาร์มเกษตร", idea=1, labels=[((22, 70), 9, "จุดขาย · ลานจอด"), ((84, 48), 5, "โรงเรือน · แปลงปลูก")]),
             dict(k="holiday", tab="บ้านตากอากาศ", idea=2, labels=[((26, 40), 9, "ทางเข้า · สวนหน้าบ้าน"), ((76, 46), 12, "ตัวบ้าน"), ((160, 52), 5, "สวนผลไม้")]),
@@ -93,7 +93,7 @@ def render(slug, ver, ideas):
         caps.append(f'<div class="l3d-cap{on}" data-mode="{m["k"]}"><div class="l3d-cap-h"><h3 class="l3d-cap-t">{idea["t"] if idea else m["t"]}</h3>{tag}</div><p class="l3d-cap-d">{idea["d"] if idea else m["d"]}</p></div>')
     nl = "\n          "
     return f'''  <section class="l3d" id="sec-model" data-l3d="{slug}" data-ver="{ver}">
-    <div class="l3d-view" tabindex="0" role="group" aria-label="โมเดล 3 มิติของที่ดิน">
+    <div class="l3d-view" tabindex="0" role="group" aria-labelledby="l3d-h">
       <picture><source media="(min-width:860px)" srcset="/images/{slug}/model-wide.webp"><img class="l3d-poster" src="images/{slug}/model-tall.webp" alt="โมเดล 3 มิติของที่ดินพร้อมอาคาร ต้นไม้ และถนนรอบแปลง" loading="lazy" width="780" height="1500" decoding="async"></picture>
       <div class="l3d-labels" aria-hidden="true">
 {_labels(slug, cfg)}
@@ -102,7 +102,7 @@ def render(slug, ver, ideas):
     <div class="l3d-ui">
       <div class="l3d-head">
         <div class="section-num">โมเดล 3 มิติ</div>
-        <h2 class="section-title">{cfg["title"]}</h2>
+        <h2 class="section-title" id="l3d-h">{cfg["title"]}</h2>
         <p class="section-lead">{cfg["lead"]}</p>
       </div>
       <div class="l3d-space"></div>

@@ -161,6 +161,7 @@ varying float vKind;
 
 /** Patch a standard material. o: {ground, sway, clip, unlitAO} ; mode: the group's {value} (0 steady, 1 arriving, -1 leaving) */
 export function patch(mat, mode, o = {}) {
+  if (o.clip) mat.alphaToCoverage = true;
   mat.defines = { ...(mat.defines || {}), ...(o.ground ? { GROUND: 1 } : {}), ...(o.sway ? { SWAY: 1 } : {}), ...(o.clip ? { CLIPR: 1 } : {}), ...(o.foliage ? { FOLIAGE: 1 } : {}), ...(o.water ? { WATER: 1 } : {}), ...(o.glass ? { GLASS: 1 } : {}) };
   mat.onBeforeCompile = (s) => {
     for (const k in U) s.uniforms[k] = U[k];
@@ -173,7 +174,7 @@ export function patch(mat, mode, o = {}) {
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         float dG = distance(vW.xz, uGate);
         #ifdef CLIPR
-          if (length(vW.xz) > uR) discard;
+          float cd = uR - length(vW.xz); if (cd < -.4) discard;
         #endif
         #ifdef GROUND
           if (uMode > .5 && dG > uRing) discard;
@@ -231,7 +232,10 @@ export function patch(mat, mode, o = {}) {
         #else
           { float e = dG - uRing; outgoingLight += vec3(1., .74, .34) * uGlow * exp(-abs(e) * .14) * .10; }
         #endif
-        #include <opaque_fragment>`);
+        #include <opaque_fragment>
+        #ifdef CLIPR
+          gl_FragColor.a *= clamp(cd / fwidth(cd) + .5, 0., 1.);      // smooth cut along the round edge
+        #endif`);
   };
   const key = 'k' + JSON.stringify(mat.defines);
   mat.customProgramCacheKey = () => key;
@@ -428,7 +432,7 @@ export class Kit {
       r: () => patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.08, map: T.rib }), mode, { clip }),
       g: () => patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.0, envMap: env, envMapIntensity: 1.25 }), mode, { clip, glass: true }),
       w: () => patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.0, envMap: env, envMapIntensity: 0.85 }), mode, { clip, water: true }),
-      f: () => patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0, transparent: true, opacity: 0.5, side: DoubleSide, depthWrite: false, envMap: env, envMapIntensity: 0.5 }), mode, { clip }),
+      f: () => patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0, transparent: true, opacity: 0.5, side: DoubleSide, depthWrite: false, envMap: env, envMapIntensity: 0.5, emissive: new Color('#F3E7A6'), emissiveIntensity: 0 }), mode, { clip }),
       gnd: () => patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), mode, { clip, ground: true }),
       e: () => patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, emissive: new Color('#FFB765'), emissiveIntensity: 0 }), mode, { clip }),
     };

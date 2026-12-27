@@ -23,7 +23,7 @@ function mount(sec, o = {}) {
   v.onNeed = req; v.setTime(intro ? hour : START); v.lineAt(intro); sync();
   function tick(now) {
     raf = 0; if (!on) return; const gap = now - last; if (!calm && intro >= 1 && now - lastTouch > 9000 && !v.go && !v.tr && gap < 30) { req(); return; }     // nobody is touching it: 30 pictures a second are plenty
-    const dt = clamp(gap / 1000, 0.001, 0.05); last = now;
+    const dt = clamp(gap / 1000, 0.001, 0.12); last = now;
     if (seen && intro < 1) { intro = Math.min(1, intro + dt / 3); const k = 1 - (1 - intro) ** 3; v.setTime(START + (hour - START) * k); v.lineAt(Math.min(1, intro * 1.25)); sync(); }
     const busy = v.frame(dt, !calm); if (gap < 200 && ++cnt > 12) { slow += gap; if (cnt === 60) { if (slow / 48 > (now - lastTouch > 9000 ? 46 : 27) && dpr > 1) { dpr = Math.max(1, dpr * 0.8); size(); } cnt = 0; slow = 0; } }
     if (busy || v.need || intro < 1) req();

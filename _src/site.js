@@ -397,7 +397,7 @@
     function load() {
       if (!loading) loading = new Promise(function (ok) {
         var s = document.createElement('script'); s.src = '/assets/land3d.js?v=' + sec.getAttribute('data-ver'); s.async = true;
-        s.onload = function () { ok(window.SukmartLand3D.mount(sec)); }; s.onerror = function () { ok(false); }; document.head.appendChild(s);
+        s.onload = function () { var y = window.SukmartLand3D.mount(sec); if (!y) sec.classList.add('no-gl'); ok(y); }; s.onerror = function () { sec.classList.add('no-gl'); ok(false); }; document.head.appendChild(s);
       });
       return loading;
     }
