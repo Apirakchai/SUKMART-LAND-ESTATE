@@ -252,6 +252,7 @@ def page_html(slug, ver):
     contact = read('partials/contact.html').rstrip()
     body = body.replace('<!--HOME_EXTRA-->', read('partials/home-extra.html'))
     body = body.replace('{{TILES}}', home_tiles())
+    body = body.replace('{{TABLE}}', model3d.render_home(ver)).replace('{{COMPARE}}', model3d.render_compare())
     body = body.replace('{{FAQ}}', read('partials/faq-section.html').rstrip())
     body = body.replace('{{CONTACT}}', contact)
     if '{{PLOT}}' in body:

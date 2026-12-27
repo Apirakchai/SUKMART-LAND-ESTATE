@@ -277,12 +277,14 @@ export const PLAN = new Frame([0, 0], [1, 0], [0, 1]);
 const V = (x, y, z) => new Vector3(x, y, z);
 export class Kit {
   /** c: plan point at the world origin */
-  constructor(c) { this.c = c; this.f = PLAN; this.buf = {}; this.pv = [0, 0, 0]; this.trees = []; this.solids = []; }
+  constructor(c) { this.c = c; this.f = PLAN; this.buf = {}; this.pv = [0, 0, 0]; this.trees = []; this.solids = []; this.sx = this.sy = this.lift = 0; this.lod = null; }
+  /** everything drawn next is moved by (x, y) plan metres and raised by h; lod renames tree types (null = leave it out) */
+  move(x, y, h = 0, lod = null) { this.sx = x; this.sy = y; this.lift = h; this.lod = lod; return this; }
   in(frame, fn) { const old = this.f; this.f = frame; fn(this); this.f = old; return this; }
   at(u, v, deg, fn) { return this.in(this.f.sub(u, v, deg), fn); }
-  w(u, v, h = 0) { const p = this.f.p(u, v); return V(p[0] - this.c[0], h, -(p[1] - this.c[1])); }
+  w(u, v, h = 0) { const p = this.f.p(u, v); return V(p[0] + this.sx - this.c[0], h + this.lift, -(p[1] + this.sy - this.c[1])); }
   /** everything added next grows from this spot */
-  obj(u, v, base = 0) { const p = this.w(u, v); this.pv = [p.x, p.z, base]; return this; }
+  obj(u, v, base = 0) { const p = this.w(u, v); this.pv = [p.x, p.z, base + this.lift]; return this; }
   b(mat) { return this.buf[mat] || (this.buf[mat] = { p: [], n: [], c: [], t: [], v: [], k: [] }); }
 
   tri(mat, P, N, col, uv, kind = 0) {
@@ -340,7 +342,7 @@ export class Kit {
     for (const t of ShapeUtils.triangulateShape(A, H)) {
       let P = t.map((i) => this.w(all[i].x, all[i].y, y));
       if (V(0, 0, 0).copy(P[1]).sub(P[0]).cross(V(0, 0, 0).copy(P[2]).sub(P[0])).y < 0) P = [P[0], P[2], P[1]];
-      this.tri(o.mat || 'gnd', P, up, c, null, o.kind || 0);
+      this.tri(o.mat || 'gnd', P, up, c, null, this.lod && o.kind === 1 ? 4 : o.kind || 0);
     }
     return this;
   }
@@ -405,7 +407,7 @@ export class Kit {
   }
   /** round column / tank */
   cyl(u, v, r0, r1, y0, y1, col, o = {}) {
-    const n = o.n || 14, m = o.mat || 'm', p = this.w(u, v), B = [];
+    const n = o.n || 14, m = o.mat || 'm', p = this.w(u, v), B = []; y0 += this.lift; y1 += this.lift;
     for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2; B.push([Math.cos(t), Math.sin(t)]); }
     const sl = (r0 - r1) / Math.max(0.01, y1 - y0);
     for (let i = 0; i < n; i++) {
@@ -428,8 +430,8 @@ export class Kit {
     }
     return this;
   }
-  tree(type, u, v, s = 1, tint, y = 0) { const p = this.w(u, v, y); this.trees.push({ type, x: p.x, y, z: p.z, s, tint }); return this; }
-  glow(u, v, r, y = 0.12, k = 0.6) { const p = this.w(u, v, y), B = this.b('glow'), q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [a, b] of q) { B.p.push(p.x + a * r, y, p.z + b * r); B.n.push(0, 1, 0); B.c.push(k, .70 * k, .36 * k); B.t.push(a, b); B.v.push(...this.pv); B.k.push(0); } return this; }
+  tree(type, u, v, s = 1, tint, y = 0) { if (this.lod) { const q = this.lod(type, s); if (!q) return this; [type, s] = q; } const p = this.w(u, v, y); this.trees.push({ type, x: p.x, y: p.y, z: p.z, s, tint }); return this; }
+  glow(u, v, r, y = 0.12, k = 0.6) { const p = this.w(u, v, y), B = this.b('glow'), q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [a, b] of q) { B.p.push(p.x + a * r, p.y, p.z + b * r); B.n.push(0, 1, 0); B.c.push(k, .70 * k, .36 * k); B.t.push(a, b); B.v.push(...this.pv); B.k.push(0); } return this; }
 
   /** → Group of meshes. mode: uniform shared by the whole group */
   build(mode, { env, clip = false, foliage = 1, name = '' } = {}) {

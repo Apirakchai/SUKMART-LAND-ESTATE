@@ -403,7 +403,10 @@
     }
     if (webglOK()) {
       if (!('IntersectionObserver' in window)) load();
-      else { var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: '900px' }); io.observe(sec); }
+      else {
+        var watch = function () { var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: '900px' }); io.observe(sec); };
+        if (sec.getAttribute('data-l3d') === 'home' && document.readyState !== 'complete') window.addEventListener('load', function () { setTimeout(watch, 400); }); else watch();
+      }
     } else sec.classList.add('no-gl');
     document.querySelectorAll('[data-l3d-go]').forEach(function (b) {
       if (!webglOK()) { b.remove(); return; }

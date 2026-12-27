@@ -532,5 +532,7 @@ body[data-lang="my"] .plot-stat-v,body[data-lang="my"] .ps-len{font-family:'Corm
   @media (min-width:840px) and (hover:hover){.hero-tile:hover{flex-grow:1.55}.hero-tile:hover img{transform:scale(1.03)}}
   .lead{margin-bottom:clamp(32px,4vw,48px)}
   .sukmart-signature{display:flex;width:max-content;margin:clamp(36px,5vw,56px) auto 0}
+  /* these two sections had no side margin of their own: text touched the edge of a phone */
+  .operation,.faq{padding-left:clamp(20px,4vw,56px);padding-right:clamp(20px,4vw,56px)}
 }
 @media print{.hero-3d,.nav-share{display:none !important}}

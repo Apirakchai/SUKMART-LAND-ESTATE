@@ -49,18 +49,18 @@ export class PlotViewer {
 
     textures(); this.white = dot(255); U.uAOa.value = U.uAOb.value = this.white; U.uSplat.value = dot(110);
     const A = site.aoRect; U.uAOr.value = [A[0], A[1], 1 / A[2], 1 / A[2]]; const Q = site.splatRect; if (Q) U.uSplatR.value = [Q[0], Q[1], 1 / Q[2], 1 / Q[3]];
-    this.env = this.makeEnv(); this.ao = {}; this.groups = []; this.modes = []; this.state = 0; this.tr = null;
+    this.env = this.makeEnv(); this.ao = {}; this.groups = []; this.modes = []; this.state = o.first || 0; this.tr = null;
     this.t = 9.5; this.date = o.date || new Date();
     this.th = 2.1; this.ph = 1; this.zoom = 1; this.tgt = new Vector3(0, 0, 0); this.go = null; this.base = { d: 700, x: 0, y: 0 }; this.w = this.h = 100;
     this.auto = !o.still; this.sway = this.swT = this.swA = 0; this.vx = 0;
     const bg = this.bg = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { a: { value: new Color() }, b: { value: new Color() }, k: { value: 0 } },
       vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,1.,1.);}',
       fragmentShader: 'varying vec2 q;uniform vec3 a,b;uniform float k;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){float t=smoothstep(0.,1.,q.y);vec3 c=mix(b,a,t);c+=(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);}' })); bg.frustumCulled = false; bg.renderOrder = -10; this.scene.add(bg);
-    this.buildContext(); this.ensure(0); this.groups[0].visible = true;
-    this.labels = [].map.call(o.root ? o.root.querySelectorAll('[data-at]') : [], (el) => { const [x, y, h] = el.getAttribute('data-at').split(',').map(Number); return { el, m: el.getAttribute('data-mode').split(' '), p: new Vector3(x - cx, h || 0, -(y - cy)), on: false }; });
+    const i0 = this.state; this.buildContext(); this.ensure(i0); this.groups[i0].visible = true;
+    this.labels = [].map.call(o.root ? o.root.querySelectorAll('[data-at]') : [], (el) => { const [x, y, h] = el.getAttribute('data-at').split(',').map(Number); return { el, slug: el.getAttribute('data-slab'), m: el.getAttribute('data-mode').split(' '), p: new Vector3(x - cx, h || 0, -(y - cy)), on: false }; }); this.pinSlabs();
     this.markLabels(); this.north = o.root && o.root.querySelector('.l3d-north svg');
     let left = 1 + (site.splat && !o.noAO ? 1 : 0); const done = () => { if (!--left && o.onReady) o.onReady(); };
-    this.setTime(this.t); this.loadAO(0, done); if (site.splat && !o.noAO) this.tex(site.splat, (t) => { t.colorSpace = SRGBColorSpace; U.uSplat.value = t; this.dirty(); done(); });
+    this.setTime(this.t); this.loadAO(i0, done); if (site.parts && !o.still) { left++; this.fill(i0, done); } if (site.splat && !o.noAO) this.tex(site.splat, (t) => { t.colorSpace = SRGBColorSpace; U.uSplat.value = t; this.dirty(); done(); });
   }
   tex(url, cb) { new TextureLoader().load(this.o.assets + url, (t) => { t.colorSpace = NoColorSpace; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; cb(t); }); }
   loadAO(i, cb) { const k = this.site.keys[i]; if (this.ao[k]) { cb && cb(); return; } if (this.o.noAO) { this.ao[k] = this.white; cb && cb(); return; } this.tex(this.site.aoFile(k), (t) => { this.ao[k] = t; if (this.state === i && !this.tr) U.uAOa.value = U.uAOb.value = t; this.dirty(); cb && cb(); }); }
@@ -77,6 +77,7 @@ export class PlotViewer {
     const sh = this.under = new Mesh(new PlaneGeometry(R * 3.1, R * 3.1), new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false })); sh.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvq=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vq;').replace('#include <opaque_fragment>', 'float d=length(vq-.5)*2.*1.55;float a=(1.-smoothstep(.80,1.5,d));gl_FragColor=vec4(diffuse,a*a*.34);'); };
     sh.material.color.set('#5b4c37'); sh.rotation.x = -Math.PI / 2; sh.position.y = -7.4 * K; sh.renderOrder = -2; this.scene.add(sh);
     // boundary: a gold line with corner pins; the frontage is wider
+    if (this.site.table) return this.tableLines(steady);
     const kb = new Kit(P.center), O = this.site.outline, n = O.length, gold = C('#CDA04C'), hi = C('#E2B964');
     for (let q = 0; q < n; q++) {
       const i = (this.site.frontEdge + q) % n, f = q === 0, a = O[i], b = O[(i + 1) % n], w = (f ? 1.3 : 0.62) * K, y = f ? 0.24 : (this.site.wallTop || 2.2), L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L, m = Math.ceil(L / (3 * K)), h = w / 2;
@@ -88,6 +89,30 @@ export class PlotViewer {
     const cg = kbGeo(kc.buf.m), cm = patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), steady, { clip: true }), cols = ['#FFFFFF', '#F2F0EA', '#4A4E55', '#D9D6CF', '#8C2F2C', '#FFFFFF', '#6B7A88'], r = rng(77);
     this.traffic = []; for (const T of this.site.traffic || []) { const path = arc(T.path); for (let i = 0; i < T.n; i++) { const off = T.off[i % T.off.length]; this.traffic.push({ path, off, dir: off >= 0 ? 1 : -1, s: r() * path.L, v: r.r(T.v[0], T.v[1]) }); } }
     const im = this.cars = new InstancedMesh(cg, cm, Math.max(1, this.traffic.length)); im.frustumCulled = false; im.receiveShadow = true; im.visible = this.traffic.length > 0; this.traffic.forEach((c, i) => im.setColorAt(i, new Color(cols[i % cols.length]))); this.moveCars(0); this.scene.add(im);
+  }
+  /* ── the table of the front page: several slabs instead of one plot ── */
+  tableLines(steady) {
+    const kc = new Kit([0, 0]); kc.box(0, 0, 0.1, 0.1, 0.1, C('#fff')); this.traffic = []; this.cars = new InstancedMesh(kbGeo(kc.buf.m), patch(new MeshStandardMaterial({ vertexColors: true }), steady, {}), 1); this.cars.visible = false; this.lines = [];
+    const st = this.site.keys[this.state]; this.line = new Mesh(this.slabLines(st), new MeshBasicMaterial({ vertexColors: true, toneMapped: false })); this.line.renderOrder = 1; this.scene.add(this.line);
+  }
+  slabLines(st) {
+    if (this.lines[st]) return this.lines[st]; const kb = new Kit([0, 0]), y = this.site.lift + 0.35, w = 2.6, h = w / 2, gold = C('#D2A650');
+    for (const s of this.site.slugs) { const O = this.site.outlineAt(st, s), n = O.length; for (let i = 0; i < n; i++) { const a = O[i], b = O[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L, X = (q, o) => [a[0] + dx * q - dy * o, a[1] + dy * q + dx * o]; kb.patch([X(-h, -h), X(L + h, -h), X(L + h, h), X(-h, h)], y, gold, { mat: 'line' }); } }
+    return (this.lines[st] = kbGeo(kb.buf.line));
+  }
+  pinSlabs() { if (!this.site.table) return; const st = this.site.keys[this.state]; for (const l of this.labels) if (l.slug === 'pitch') { const [x, y] = this.site.spot(st); l.p.set(x, 0.4, -y); } else if (l.slug) { const O = this.site.outlineAt(st, l.slug), x = O.reduce((a, p) => a + p[0], 0) / O.length, y = O.reduce((a, p) => a + p[1], 0) / O.length; l.p.set(x, this.site.lift + 6, -y); } }
+  /** build the slabs one after another between frames */
+  fill(i, cb) { const F = this.site.parts(this.site.keys[i]), g = this.groups[i], mode = this.modes[i]; let n = 0; const step = () => { if (n >= F.length) { this.r.shadowMap.needsUpdate = true; this.dimAll(); this.dirty(); cb && cb(); return; } const k = new Kit([0, 0]); F[n++](k); const q = k.build(mode, { env: this.env, name: this.site.keys[i] }); while (q.children.length) g.add(q.children[0]); this.r.shadowMap.needsUpdate = true; this.dirty(); setTimeout(step, 30); }; setTimeout(step, 0); }
+  /** other arrangement (the stage was turned) */
+  turn(i) { if (i === this.state) return; const a = this.state; this.groups[a].visible = false; this.state = i; const fresh = !this.groups[i]; this.ensure(i).visible = true; if (fresh && !this.o.still) this.fill(i); this.line.geometry = this.slabLines(this.site.keys[i]); this.pinSlabs(); this.loadAO(i, () => { U.uAOa.value = U.uAOb.value = this.ao[this.site.keys[this.state]] || this.white; this.dirty(); }); this.markLabels(); this.r.shadowMap.needsUpdate = true; this.dirty(); }
+  /** the slab under a stage point */
+  slabAt(x, y) { const g = this.pick(x, y, this.site.lift); if (!g) return null; let best = null, bd = 14; for (const s of this.site.slugs) { const O = this.site.outlineAt(this.site.keys[this.state], s), X = g.x, Y = -g.z; let c = false, d = 1e9; for (let i = 0, j = O.length - 1; i < O.length; j = i++) { const a = O[i], b = O[j]; if ((a[1] > Y) !== (b[1] > Y) && X < (b[0] - a[0]) * (Y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; const t = clamp(((X - a[0]) * (b[0] - a[0]) + (Y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2), 0, 1); d = Math.min(d, Math.hypot(X - a[0] - t * (b[0] - a[0]), Y - a[1] - t * (b[1] - a[1]))); } if (c) return s; if (d < bd) { bd = d; best = s; } } return best; }
+  /** camera place that shows one slab large inside the free part of the stage */
+  aim(slug) {
+    const keep = [this.th, this.ph, this.zoom, this.tgt.x, this.tgt.z, this.swA], O = this.site.outlineAt(this.site.keys[this.state], slug).map(([x, y]) => new Vector3(x, this.site.lift, -y)), f = this.free, W = this.w, H = this.h, L = this.site.look[slug];
+    const box = { x: (f.x0 + f.x1) / W - 1, y: 1 - (f.y0 + f.y1) / H, w: (f.x1 - f.x0) / W * 2 * 0.8, h: (f.y1 - f.y0) / H * 2 * 0.72 }; this.swA = 0; this.th = L[0]; this.ph = L[1]; const c = new Vector3(); O.forEach((p) => c.add(p)); c.multiplyScalar(1 / O.length); this.tgt.set(c.x, 0, c.z); this.zoom = 2; const p = new Vector3();
+    for (let n = 0; n < 6; n++) { this.place(); let a = 9, b = -9, e = 9, g = -9; for (const q of O) { p.copy(q).project(this.cam); a = Math.min(a, p.x); b = Math.max(b, p.x); e = Math.min(e, p.y); g = Math.max(g, p.y); } const at = (x, y) => this.pick((x + 1) / 2 * W, (1 - y) / 2 * H), m = at((a + b) / 2, (e + g) / 2), t = at(box.x, box.y); if (m && t) { this.tgt.x += m.x - t.x; this.tgt.z += m.z - t.z; } this.zoom = clamp(this.zoom * Math.min(box.w / (b - a), box.h / (g - e)), 1, 16); }
+    const v = { th: this.th, ph: this.ph, zoom: this.zoom, x: this.tgt.x, z: this.tgt.z }; [this.th, this.ph, this.zoom, this.tgt.x, this.tgt.z, this.swA] = keep; return v;
   }
   /** how much of the boundary is drawn, 0…1 */
   lineAt(k) { const n = this.line.geometry.attributes.position.count / 6; this.line.geometry.setDrawRange(0, Math.round(n * k) * 6); this.dirty(); }
@@ -101,7 +126,7 @@ export class PlotViewer {
   }
   ensure(i) {
     if (this.groups[i]) return this.groups[i];
-    const mode = this.modes[i] = { value: 0 }, k = new Kit(this.P.center); this.site.states[i](k);
+    const mode = this.modes[i] = { value: 0 }, k = new Kit(this.P.center); if (!this.site.parts || this.o.still) this.site.states[i](k);
     const g = k.build(mode, { env: this.env, name: this.site.keys[i] }); g.visible = false; this.scene.add(g); this.groups[i] = g; if (this.night != null) this.dimAll(); return g;
   }
   /** cross over to another state */
@@ -141,13 +166,13 @@ export class PlotViewer {
     this.w = w; this.h = h; this.free = free || { x0: 0, y0: 0, x1: w, y1: h }; this.r.setPixelRatio(dpr); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.frameUp(); this.dirty();
   }
   /** tall stage → the plot fills the width; wide stage → the whole round model is in view */
-  wide() { const f = this.free; return f.wide ? 1 : clamp(((f.x1 - f.x0) / (f.y1 - f.y0) - 1.02) / 0.42, 0, 1); }
+  wide() { const f = this.free; if (this.site.table) return this.state ? 0 : clamp(((f.x1 - f.x0) / (f.y1 - f.y0) - 1.12) / 0.3, 0, 1); return f.wide ? 1 : clamp(((f.x1 - f.x0) / (f.y1 - f.y0) - 1.02) / 0.42, 0, 1); }
   view(i) { const V = this.site.views[i], k = this.wide(), a = V.tall, b = V.wide; return { th: lerp(a.th, b.th, k), ph: lerp(a.ph, b.ph, k), zoom: 1, x: 0, z: 0 }; }
   frameUp() {
     const f = this.free, W = this.w, H = this.h, k = this.wide(), v = this.view(this.state), R = this.P.R, [cx, cy] = this.P.center;
     const box = { x: (f.x0 + f.x1) / W - 1, y: 1 - (f.y0 + f.y1) / H, w: (f.x1 - f.x0) / W * 2, h: (f.y1 - f.y0) / H * 2 };
     const disc = []; for (let i = 0; i < 28; i++) { const t = i / 28 * 6.2832; disc.push(new Vector3(Math.cos(t) * R, 2, Math.sin(t) * R)); }
-    const plot = this.site.outline.map(([x, y]) => new Vector3((x - cx) * 1.045, 3, -(y - cy) * 1.045));
+    const plot = this.site.table ? this.site.slugs.flatMap((s) => this.site.outlineAt(this.site.keys[this.state], s)).map(([x, y]) => new Vector3(x, this.site.lift + 4, -y)) : this.site.outline.map(([x, y]) => new Vector3((x - cx) * 1.045, 3, -(y - cy) * 1.045));
     const solve = (pts, pad) => {
       let d = 700, o = null; const p = new Vector3(); this.cam.projectionMatrix.identity(); this.cam.updateProjectionMatrix();
       for (let n = 0; n < 7; n++) {
@@ -156,7 +181,7 @@ export class PlotViewer {
       }
       return { d, x: box.x - o[0], y: box.y - o[1] };
     };
-    const A = k < 1 ? solve(plot, 0.95) : null, B = k > 0 ? solve(disc, 0.985) : null, C0 = A && B ? { d: Math.exp(lerp(Math.log(A.d), Math.log(B.d), k)), x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k) } : A || B;
+    const A = k < 1 ? solve(plot, this.site.table ? 0.93 : 0.95) : null, B = k > 0 ? solve(disc, 0.985) : null, C0 = A && B ? { d: Math.exp(lerp(Math.log(A.d), Math.log(B.d), k)), x: lerp(A.x, B.x, k), y: lerp(A.y, B.y, k) } : A || B;
     this.base = C0; if (!this.touched && !this.go) { this.th = v.th; this.ph = v.ph; this.zoom = 1; this.tgt.set(0, 0, 0); }
   }
   eye(th, ph, d, x, z) {
@@ -167,17 +192,19 @@ export class PlotViewer {
     const k = 1 / Math.max(1, this.zoom), e = this.cam.projectionMatrix.elements; e[8] -= this.base.x * (0.35 + 0.65 * k); e[9] -= this.base.y * (0.35 + 0.65 * k); this.cam.projectionMatrixInverse.copy(this.cam.projectionMatrix).invert();
   }
   /** plan position under a stage point (css px) */
-  pick(x, y) { const v = new Vector3(x / this.w * 2 - 1, 1 - y / this.h * 2, 0.5).unproject(this.cam).sub(this.cam.position); if (v.y > -1e-4) return null; const t = -this.cam.position.y / v.y; return { x: this.cam.position.x + v.x * t, z: this.cam.position.z + v.z * t }; }
+  pick(x, y, h = 0) { const v = new Vector3(x / this.w * 2 - 1, 1 - y / this.h * 2, 0.5).unproject(this.cam).sub(this.cam.position); if (v.y > -1e-4) return null; const t = (h - this.cam.position.y) / v.y; return { x: this.cam.position.x + v.x * t, z: this.cam.position.z + v.z * t }; }
   markLabels() { const k = this.site.keys[this.state]; this.labels.forEach((l) => { const on = l.m.includes('all') || l.m.includes(this.dims ? 'dim' : k); if (on !== l.on) { l.on = on; l.el.classList.toggle('on', on); } }); this.spreadNow = true; }
   /** labels that would lie on top of each other: lift the farther one */
   spread() {
     this.spreadNow = false; const put = [], L = this.labels.filter((l) => l.on && !l.out && l.x != null).sort((a, b) => b.y - a.y);
     for (const l of L) {
       const w = l.w || (l.w = l.el.firstElementChild.offsetWidth); let up = 0;
-      for (let n = 0; n < 5; n++) { const c = l.y - 40 - up, hit = put.find((p) => Math.abs(p.x - l.x) < (p.w + w) / 2 + 6 && Math.abs(p.c - c) < 32); if (!hit) break; up = l.y - 40 - hit.c + 32.5; }
-      up = Math.round(up); put.push({ x: l.x, w, c: l.y - 40 - up }); if (l.up !== up) { l.up = up; l.el.style.setProperty('--l', up + 'px'); }
+      for (let n = 0; n < 5; n++) { const c = l.y - 40 - up, hit = put.find((p) => Math.abs(p.x - l.x - (l.sx || 0)) < (p.w + w) / 2 + 6 && Math.abs(p.c - c) < 32); if (!hit) break; up = l.y - 40 - hit.c + 32.5; }
+      up = Math.round(up); put.push({ x: l.x + (l.sx || 0), w, c: l.y - 40 - up }); if (l.up !== up) { l.up = up; l.el.style.setProperty('--l', up + 'px'); }
     }
   }
+  /** a slow device draws only a share of every tree's leaves (they are stored in random order) */
+  thin(k) { this.leaf = k; const seen = new Set(); this.scene.traverse((o) => { if (!o.isInstancedMesh || !o.name.endsWith(':leaf') || o.name.includes('palm') || seen.has(o.geometry)) return; seen.add(o.geometry); o.geometry.setDrawRange(0, Math.floor(o.geometry.attributes.position.count / 6 * k) * 6); }); this.r.shadowMap.needsUpdate = true; this.dirty(); }
   setDims(on) { this.dims = on; this.line.visible = true; this.markLabels(); this.dirty(); }
   dirty() { this.need = true; if (this.onNeed) this.onNeed(); }
   /** advance and draw; returns true while something is moving */
@@ -189,7 +216,7 @@ export class PlotViewer {
     const want = this.auto && !this.drag && !this.go && live ? 1 : 0; this.sway += (want - this.sway) * Math.min(1, dt * 0.9); if (want) this.swT += dt; this.swA = this.sway * 0.17 * Math.sin(this.swT * 0.24);
     if (live) { this.moveCars(dt); busy = true; }
     this.place(); this.r.render(this.scene, this.cam); this.need = false;
-    if (this.labels.length) { const v = new Vector3(); for (const l of this.labels) { if (!l.on) continue; v.copy(l.p).project(this.cam); const x = (v.x + 1) / 2 * this.w, y = (1 - v.y) / 2 * this.h, out = v.z > 1 || x < 4 || x > this.w - 4 || y < this.free.y0 + 44 || y > this.free.y1 + 30; l.el.classList.toggle('off', out); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; l.x = x; l.y = y; l.out = out; } if (this.spreadNow || (this.nf = (this.nf || 0) + 1) % 14 === 0) this.spread(); }
+    if (this.labels.length) { const v = new Vector3(); for (const l of this.labels) { if (!l.on) continue; v.copy(l.p).project(this.cam); const x = (v.x + 1) / 2 * this.w, y = (1 - v.y) / 2 * this.h, out = v.z > 1 || x < 4 || x > this.w - 4 || y < this.free.y0 + 44 || y > this.free.y1 + 30; l.el.classList.toggle('off', out); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; l.x = x; l.y = y; l.out = out; const hw = (l.w || 0) / 2, sx = hw ? Math.round(clamp(clamp(x, 8 + hw, this.w - 8 - hw) - x, 12 - hw, hw - 12)) : 0; if (sx !== l.sx) { l.sx = sx; l.el.style.setProperty('--x', sx + 'px'); } } if (this.spreadNow || (this.nf = (this.nf || 0) + 1) % 14 === 0) this.spread(); }
     if (this.north) this.north.style.transform = `rotate(${((this.th + this.swA) / RAD).toFixed(1)}deg)`;
     return busy;
   }
